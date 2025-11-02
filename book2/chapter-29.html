@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 29 - Z Algorithm</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 29</div>
+    <div class="chapter-title">Z Algorithm</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        The <strong>Z Algorithm</strong> efficiently computes the Z array for a string, where Z[i] represents the length of the longest substring starting from index i that is also a prefix of the string. It runs in linear time and is useful for pattern matching, string analysis, and various string processing applications.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> String S of length n<br>
+        <strong>Output:</strong> Z array where Z[i] = length of longest common prefix of S and S[i...]<br>
+        <strong>Key Properties:</strong> Linear time O(n), uses Z-box optimization, versatile for string problems
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Z Algorithm Steps:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Initialize Z[0] = 0 (by convention), left = 0, right = 0<br>
+        <strong>2.</strong> For each position i from 1 to n-1:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If i > right: compute Z[i] by naive comparison<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Else (i ≤ right): use previously computed values<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- k = i - left (corresponding position in prefix)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- If Z[k] < right - i + 1: Z[i] = Z[k]<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Else: Z[i] = right - i + 1, then extend by comparison<br>
+        <strong>3.</strong> Update Z-box [left, right] if Z[i] extends beyond current right<br>
+        <strong>4.</strong> Each character is compared at most twice (amortized O(n))
+    </p>
+    
+    <p class="academic-text">
+        <strong>Z-Box Concept:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>Z-Box [left, right]:</strong> Rightmost segment that is also a prefix<br>
+        <strong>Optimization:</strong> Reuse information from previously computed Z values<br>
+        <strong>Key Insight:</strong> If we're inside a Z-box, we can avoid redundant comparisons
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">class ZAlgorithm {
+public:
+    // Compute Z array for given string
+    vector&lt;int&gt; computeZ(const string&amp; s) {
+        int n = s.length();
+        vector&lt;int&gt; z(n);
+        z[0] = 0;  // By convention
+        
+        int left = 0, right = 0;
+        
+        for (int i = 1; i &lt; n; i++) {
+            if (i &gt; right) {
+                // Outside current Z-box, compute naively
+                left = right = i;
+                while (right &lt; n &amp;&amp; s[right - left] == s[right]) {
+                    right++;
+                }
+                z[i] = right - left;
+                right--;
+            } else {
+                // Inside current Z-box, use previously computed values
+                int k = i - left;  // Corresponding position in prefix
+                
+                if (z[k] &lt; right - i + 1) {
+                    // Completely inside Z-box
+                    z[i] = z[k];
+                } else {
+                    // Extends beyond Z-box, need to check
+                    left = i;
+                    while (right &lt; n &amp;&amp; s[right - left] == s[right]) {
+                        right++;
+                    }
+                    z[i] = right - left;
+                    right--;
+                }
+            }
+        }
+        
+        return z;
+    }
+    
+    // Pattern matching using Z algorithm
+    vector&lt;int&gt; patternSearch(const string&amp; text, const string&amp; pattern) {
+        string combined = pattern + "$" + text;  // $ is delimiter
+        vector&lt;int&gt; z = computeZ(combined);
+        
+        vector&lt;int&gt; matches;
+        int patternLen = pattern.length();
+        
+        for (int i = patternLen + 1; i &lt; combined.length(); i++) {
+            if (z[i] == patternLen) {
+                matches.push_back(i - patternLen - 1);  // Position in original text
+            }
+        }
+        
+        return matches;
+    }
+    
+    // Find all occurrences of pattern in text
+    int countPatternOccurrences(const string&amp; text, const string&amp; pattern) {
+        vector&lt;int&gt; matches = patternSearch(text, pattern);
+        return matches.size();
+    }
+    
+    // Check if string has period
+    vector&lt;int&gt; findAllPeriods(const string&amp; s) {
+        vector&lt;int&gt; z = computeZ(s);
+        vector&lt;int&gt; periods;
+        int n = s.length();
+        
+        for (int i = 1; i &lt; n; i++) {
+            if (i + z[i] == n) {  // Prefix extends to end
+                periods.push_back(i);
+            }
+        }
+        
+        return periods;
+    }
+    
+    // Longest common prefix of all suffixes
+    vector&lt;int&gt; longestCommonPrefixArray(const string&amp; s) {
+        return computeZ(s);
+    }
+    
+    // Check if string is palindrome using Z algorithm
+    bool isPalindrome(const string&amp; s) {
+        string reversed = s;
+        reverse(reversed.begin(), reversed.end());
+        
+        string combined = s + "$" + reversed;
+        vector&lt;int&gt; z = computeZ(combined);
+        
+        int n = s.length();
+        return z[n + 1] == n;
+    }
+    
+    // Find longest palindromic prefix
+    int longestPalindromicPrefix(const string&amp; s) {
+        string reversed = s;
+        reverse(reversed.begin(), reversed.end());
+        
+        string combined = s + "$" + reversed;
+        vector&lt;int&gt; z = computeZ(combined);
+        
+        int maxLen = 0;
+        int n = s.length();
+        
+        for (int i = n + 1; i &lt; combined.length(); i++) {
+            if (z[i] &gt; 0) {
+                int start = i - n - 1;  // Position in reversed string
+                int end = start + z[i] - 1;
+                
+                // Check if this forms a palindromic prefix
+                if (end == n - 1) {  // Extends to end of reversed string
+                    maxLen = max(maxLen, z[i]);
+                }
+            }
+        }
+        
+        return maxLen;
+    }
+    
+    // String matching with mismatches allowed
+    vector&lt;int&gt; patternSearchWithMismatches(const string&amp; text, const string&amp; pattern, int maxMismatches) {
+        vector&lt;int&gt; matches;
+        int n = text.length();
+        int m = pattern.length();
+        
+        for (int i = 0; i &lt;= n - m; i++) {
+            int mismatches = 0;
+            
+            for (int j = 0; j &lt; m; j++) {
+                if (text[i + j] != pattern[j]) {
+                    mismatches++;
+                    if (mismatches &gt; maxMismatches) break;
+                }
+            }
+            
+            if (mismatches &lt;= maxMismatches) {
+                matches.push_back(i);
+            }
+        }
+        
+        return matches;
+    }
+    
+    // Distinct substrings count using Z algorithm
+    int countDistinctSubstrings(const string&amp; s) {
+        int n = s.length();
+        int count = 0;
+        
+        // For each suffix, find distinct prefixes
+        for (int i = 0; i &lt; n; i++) {
+            string suffix = s.substr(i);
+            vector&lt;int&gt; z = computeZ(suffix);
+            
+            // Count distinct prefixes of this suffix
+            set&lt;int&gt; prefixLengths;
+            prefixLengths.insert(0);  // Empty prefix
+            
+            for (int j = 0; j &lt; suffix.length(); j++) {
+                prefixLengths.insert(j + 1);  // Prefix of length j+1
+            }
+            
+            count += prefixLengths.size() - 1;  // Exclude empty prefix
+        }
+        
+        return count;
+    }
+    
+    // Debug function to print Z array
+    void printZArray(const string&amp; s) {
+        vector&lt;int&gt; z = computeZ(s);
+        
+        cout &lt;&lt; "String: " &lt;&lt; s &lt;&lt; endl;
+        cout &lt;&lt; "Z array: ";
+        for (int val : z) {
+            cout &lt;&lt; val &lt;&lt; " ";
+        }
+        cout &lt;&lt; endl;
+        
+        // Show what each Z[i] represents
+        for (int i = 1; i &lt; s.length(); i++) {
+            if (z[i] &gt; 0) {
+                cout &lt;&lt; "Z[" &lt;&lt; i &lt;&lt; "] = " &lt;&lt; z[i] 
+                     &lt;&lt; " (\"" &lt;&lt; s.substr(i, z[i]) &lt;&lt; "\")" &lt;&lt; endl;
+            }
+        }
+    }
+    
+    // Compare Z algorithm with naive approach (for verification)
+    bool verifyZArray(const string&amp; s) {
+        vector&lt;int&gt; z = computeZ(s);
+        
+        for (int i = 1; i &lt; s.length(); i++) {
+            int naiveZ = 0;
+            while (i + naiveZ &lt; s.length() &amp;&amp; s[naiveZ] == s[i + naiveZ]) {
+                naiveZ++;
+            }
+            
+            if (z[i] != naiveZ) {
+                cout &lt;&lt; "Mismatch at position " &lt;&lt; i 
+                     &lt;&lt; ": Z[" &lt;&lt; i &lt;&lt; "] = " &lt;&lt; z[i] 
+                     &lt;&lt; ", expected " &lt;&lt; naiveZ &lt;&lt; endl;
+                return false;
+            }
+        }
+        
+        return true;
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+    
+    <div class="definition-box">
+        <strong>Time Complexity:</strong> O(n)<br>
+        Each character is compared at most twice due to Z-box optimization<br>
+        Amortized analysis: right pointer only moves forward<br><br>
+        <strong>Space Complexity:</strong> O(n)<br>
+        Z array: O(n), no additional space for computation
+    </div>
+
+    <div class="section-title">Z Algorithm vs KMP</div>
+    
+    <p class="academic-text">
+        <strong>Z Algorithm:</strong> Computes longest common prefix with original string<br>
+        <strong>KMP:</strong> Computes longest proper prefix which is also suffix<br>
+        <strong>Both:</strong> Linear time, useful for pattern matching, different applications
+    </p>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>String Matching:</strong> Pattern searching with linear preprocessing and search time.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Palindrome Detection:</strong> Finding palindromic substrings and checking string properties.
+    </p>
+    
+    <p class="academic-text">
+        <strong>String Analysis:</strong> Period detection, substring analysis, and string compression algorithms.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Linear time algorithm</strong> - O(n) for computing Z array<br>
+        ✅ <strong>Z-box optimization</strong> - avoids redundant character comparisons<br>
+        ✅ <strong>Versatile tool</strong> - useful for many string processing problems<br>
+        ✅ <strong>Simple implementation</strong> - easier to code than some alternatives<br>
+        ✅ <strong>Pattern matching</strong> - efficient alternative to KMP for some problems
+    </p>
+</body>
+</html>

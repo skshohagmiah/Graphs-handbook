@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 36 - Union-Find (Disjoint Set Union)</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 36</div>
+    <div class="chapter-title">Union-Find (Disjoint Set Union)</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        <strong>Union-Find</strong> (also known as Disjoint Set Union or DSU) is a data structure that efficiently maintains a collection of disjoint sets and supports two primary operations: finding which set an element belongs to, and merging two sets. It's essential for algorithms like Kruskal's MST and detecting cycles in graphs.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Key Operations:</strong> Find(x), Union(x, y), Connected(x, y)<br>
+        <strong>Output:</strong> Efficient set membership and union operations<br>
+        <strong>Key Properties:</strong> Nearly constant time operations, path compression, union by rank
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Basic Union-Find Operations:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>Find(x):</strong> Find the root/representative of element x's set<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Follow parent pointers until reaching root (parent[x] == x)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Apply path compression: make all nodes point directly to root<br>
+        <strong>Union(x, y):</strong> Merge the sets containing x and y<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Find roots of both elements<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If different roots, make one root point to the other<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Apply union by rank: attach smaller tree to larger tree
+    </p>
+    
+    <p class="academic-text">
+        <strong>Optimizations:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>Path Compression:</strong> Make all nodes on path point directly to root<br>
+        <strong>Union by Rank:</strong> Always attach tree with smaller rank to tree with larger rank<br>
+        <strong>Combined Effect:</strong> Amortized O(α(n)) time per operation, where α is inverse Ackermann
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">class UnionFind {
+    vector&lt;int&gt; parent, rank;
+    
+public:
+    UnionFind(int n) {
+        parent.resize(n);
+        rank.resize(n, 0);
+        for (int i = 0; i &lt; n; i++) {
+            parent[i] = i;
+        }
+    }
+    
+    int find(int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x]);  // Path compression
+        }
+        return parent[x];
+    }
+    
+    bool unionSets(int x, int y) {
+        int rootX = find(x);
+        int rootY = find(y);
+        
+        if (rootX == rootY) return false;
+        
+        // Union by rank
+        if (rank[rootX] &lt; rank[rootY]) {
+            parent[rootX] = rootY;
+        } else if (rank[rootX] &gt; rank[rootY]) {
+            parent[rootY] = rootX;
+        } else {
+            parent[rootY] = rootX;
+            rank[rootX]++;
+        }
+        return true;
+    }
+    
+    bool connected(int x, int y) {
+        return find(x) == find(y);
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+            return uf.getSize(x);
+        }
+        
+        int getNumComponents() {
+            return uf.getNumComponents();
+        }
+    };
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+    
+    <div class="definition-box">
+        <strong>Time Complexity:</strong> O(α(n)) amortized per operation<br>
+        α(n) is the inverse Ackermann function, practically constant<br>
+        Without optimizations: O(n) per operation in worst case<br><br>
+        <strong>Space Complexity:</strong> O(n)<br>
+        Parent array: O(n), Rank array: O(n), Size array: O(n)
+    </div>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Network Connectivity:</strong> Determining if nodes in a network are connected and finding connected components efficiently.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Image Processing:</strong> Connected component labeling in binary images and region growing algorithms.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Social Networks:</strong> Finding communities and groups in social graphs, friend recommendation systems.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Nearly constant time operations</strong> - O(α(n)) amortized complexity<br>
+        ✅ <strong>Two key optimizations</strong> - path compression and union by rank<br>
+        ✅ <strong>Essential for graph algorithms</strong> - Kruskal's MST, cycle detection<br>
+        ✅ <strong>Dynamic connectivity</strong> - efficiently handles online edge additions<br>
+        ✅ <strong>Many practical applications</strong> - networking, image processing, social graphs
+    </p>
+</body>
+</html>

@@ -6,32 +6,47 @@ console.log('📚 Building Essential Algorithms Handbook...');
 const files = [
     'cover.html',
     'preface.html',
-    'how-to-use.html',
-    'complexity-cheat-sheet.html',
-    'cpp-reference.html',
     'table-of-contents.html',
-    'chapter-01.html',  // Linear Search
-    'chapter-02.html',  // Binary Search
-    'chapter-03.html',  // Ternary Search
-    'chapter-04.html',  // Jump Search
-    'chapter-05.html',  // Interpolation Search
-    'chapter-06.html',  // Exponential Search
-    'chapter-07.html',  // Fibonacci Search
-    'chapter-08.html',  // Bubble Sort
-    'chapter-09.html',  // Selection Sort
-    'chapter-10.html',  // Insertion Sort
-    'chapter-11.html',  // Merge Sort
-    'chapter-12.html',  // Quick Sort
-    'chapter-13.html',  // Heap Sort
-    'chapter-14.html',  // Counting Sort
-    'chapter-15.html',  // Radix Sort
-    'chapter-16.html',  // Bucket Sort
-    'chapter-17.html',  // Shell Sort
-    'chapter-18.html',  // Breadth-First Search (BFS)
-    'chapter-19.html',  // Depth-First Search (DFS)
-    'chapter-20.html',  // Dijkstra's Algorithm
-    'chapter-21.html',  // Bellman-Ford Algorithm
-    // More chapters will be added as they are created
+    'chapter-01.html',
+    'chapter-02.html',
+    'chapter-03.html',
+    'chapter-04.html',
+    'chapter-05.html',
+    'chapter-06.html',
+    'chapter-07.html',
+    'chapter-08.html',
+    'chapter-09.html',
+    'chapter-10.html',
+    'chapter-11.html',
+    'chapter-12.html',
+    'chapter-13.html',
+    'chapter-14.html',
+    'chapter-15.html',
+    'chapter-16.html',
+    'chapter-17.html',
+    'chapter-18.html',
+    'chapter-19.html',
+    'chapter-20.html',
+    'chapter-21.html',
+    'chapter-22.html',
+    'chapter-23.html',
+    'chapter-24.html',
+    'chapter-25.html',
+    'chapter-26.html',
+    'chapter-27.html',
+    'chapter-28.html',
+    'chapter-29.html',
+    'chapter-30.html',
+    'chapter-31.html',
+    'chapter-32.html',
+    'chapter-33.html',
+    'chapter-34.html',
+    'chapter-35.html',
+    'chapter-36.html',
+    'chapter-37.html',
+    'chapter-38.html',
+    'chapter-39.html',
+    'chapter-40.html'
 ];
 
 let combinedHTML = `<!DOCTYPE html>
@@ -40,41 +55,8 @@ let combinedHTML = `<!DOCTYPE html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Essential Algorithms Handbook</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
-    <script>
-        // Configure Mermaid for better print rendering
-        mermaid.initialize({
-            startOnLoad: true,
-            theme: 'base',
-            themeVariables: {
-                primaryColor: '#f9f9f9',
-                primaryTextColor: '#000000',
-                primaryBorderColor: '#333333',
-                lineColor: '#333333',
-                fontSize: '14px'
-            },
-            flowchart: {
-                useMaxWidth: true,
-                htmlLabels: false,
-                curve: 'basis'
-            },
-            sequence: {
-                useMaxWidth: true
-            },
-            gantt: {
-                useMaxWidth: true
-            },
-            fontFamily: 'Arial, sans-serif',
-            fontSize: 14
-        });
-        
-        // Fix for print rendering
-        window.addEventListener('beforeprint', function() {
-            mermaid.init();
-        });
-    </script>
     <style>
-        /* Academic book styling like CPH */
+        /* Academic book styling */
         body { 
             font-family: 'Times New Roman', serif; 
             line-height: 1.6;
@@ -126,21 +108,19 @@ let combinedHTML = `<!DOCTYPE html>
         }
         
         .code-block {
-            background-color: #2d2d2d; /* deeper gray for print clarity */
-            color: #f8f8f2; /* softer white */
+            background-color: #2d2d2d;
+            color: #f8f8f2;
             border: 1.5px solid #444;
-            border-left: 4px solid #3b82f6; /* subtle blue accent */
+            border-left: 4px solid #3b82f6;
             border-radius: 6px;
-            padding: 14px 18px;
+            padding: 16px 20px;
             font-family: 'Fira Code', 'Courier New', monospace;
             font-size: 10pt;
             margin: 20px 0;
             overflow-x: auto;
             white-space: pre;
-            line-height: 1.5;
-            box-shadow: none; /* remove for PDF */
-            }
-
+            line-height: 1.6;
+        }
         
         .definition-box {
             border-left: 4px solid #2196f3;
@@ -149,17 +129,6 @@ let combinedHTML = `<!DOCTYPE html>
             margin: 20px 0;
             font-style: italic;
             border-radius: 4px;
-        }
-        
-        /* Mermaid diagram styling */
-        .mermaid {
-            text-align: center;
-            margin: 20px 0;
-        }
-        
-        .mermaid svg {
-            max-width: 100%;
-            height: auto;
         }
         
         .cover-title {
@@ -203,7 +172,6 @@ let combinedHTML = `<!DOCTYPE html>
             text-align: center;
         }
         
-        /* Cover page container styling */
         .cover-page {
             min-height: 100vh;
             display: flex;
@@ -240,30 +208,6 @@ let combinedHTML = `<!DOCTYPE html>
             padding-bottom: 60px;
         }
         
-        /* Summary section styling to match diagram backgrounds */
-        .summary-section {
-            background-color: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-radius: 8px;
-            padding: 20px;
-            margin: 20px 0;
-        }
-        
-        .performance-summary {
-            background-color: #f8f9fa;
-            border: 2px solid #4caf50;
-            border-radius: 8px;
-            padding: 25px;
-            margin: 30px 0;
-        }
-        
-        .completion-summary {
-            background-color: #f8f9fa;
-            border-left: 5px solid #2196f3;
-            padding: 20px;
-            margin: 30px 0;
-        }
-        
         @media print {
             body {
                 font-family: Times, serif !important;
@@ -274,7 +218,6 @@ let combinedHTML = `<!DOCTYPE html>
                 background: white !important;
             }
             
-            /* Keep chapter titles with content */
             .chapter-number {
                 font-size: 16pt !important;
                 font-weight: bold !important;
@@ -310,69 +253,30 @@ let combinedHTML = `<!DOCTYPE html>
                 text-align: justify !important;
             }
             
-            /* Keep first content with chapter title */
-            .chapter-title + p,
-            .chapter-title + .academic-text,
-            .chapter-title + ul,
-            .chapter-title + ol,
-            .chapter-title + pre,
-            .chapter-title + .code-block {
-                page-break-before: avoid !important;
-            }
-            
-            pre, .code-block {
+            .code-block {
                 font-family: 'Courier New', Courier, monospace !important;
                 font-size: 9pt !important;
-                line-height: 1.3 !important;
-                background-color: #1a1a1a !important;
-                color: #f0f0f0 !important;
-                border: 2pt solid #444444 !important;
-                padding: 10pt !important;
+                line-height: 1.4 !important;
+                background-color: #f8f9fa !important;
+                color: #2d3748 !important;
+                border: 1pt solid #e2e8f0 !important;
+                border-left: 3pt solid #3b82f6 !important;
+                padding: 12pt 16pt !important;
                 margin: 12pt 0 !important;
                 page-break-inside: avoid !important;
-                white-space: pre-wrap !important;
-                word-wrap: break-word !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
             
-            ul, ol {
-                margin: 8pt 0 10pt 20pt !important;
-            }
-            
-            li {
-                margin-bottom: 3pt !important;
-            }
-            
-            .mermaid {
-                margin: 12pt 0 !important;
-                text-align: center !important;
-            }
-            
-            .definition-box {
-                background: #f9f9f9 !important;
-                border-left: 3pt solid #333 !important;
-                padding: 8pt !important;
-                margin: 10pt 0 !important;
-            }
-            
-            /* Cover page with author/year at bottom */
             .cover-container {
                 page-break-inside: avoid !important;
                 page-break-after: always !important;
-                page-break-before: auto !important;
                 text-align: center !important;
                 padding: 30pt !important;
                 min-height: calc(100vh - 60pt) !important;
                 display: flex !important;
                 flex-direction: column !important;
                 justify-content: space-between !important;
-            }
-            
-            .cover-container * {
-                page-break-inside: avoid !important;
-                page-break-before: avoid !important;
-                page-break-after: avoid !important;
             }
             
             .cover-title {
@@ -403,7 +307,6 @@ let combinedHTML = `<!DOCTYPE html>
                 text-align: center !important;
             }
         }
-        }
     </style>
 </head>
 <body class="font-sans text-gray-800 bg-white">
@@ -411,57 +314,34 @@ let combinedHTML = `<!DOCTYPE html>
 
 // Add each file as a separate page
 files.forEach((filename, index) => {
-    if (fs.existsSync(filename)) {
-        console.log(`✅ Adding ${filename}`);
-
-        const content = fs.readFileSync(filename, 'utf8');
-
-        // Extract body content
-        const bodyMatch = content.match(/<body[^>]*>([\s\S]*)<\/body>/i);
-        if (bodyMatch) {
-            let pageId = 'page' + index;
-            if (filename === 'cover.html') pageId = 'cover';
-            else if (filename === 'preface.html') pageId = 'preface';
-            else if (filename === 'how-to-use.html') pageId = 'how-to-use';
-            else if (filename === 'complexity-cheat-sheet.html') pageId = 'complexity';
-            else if (filename === 'cpp-reference.html') pageId = 'cpp-ref';
-            else if (filename === 'table-of-contents.html') pageId = 'toc';
-            else if (filename === 'chapter-01.html') pageId = 'ch1';
-            else if (filename === 'chapter-02.html') pageId = 'ch2';
-            else if (filename === 'chapter-03.html') pageId = 'ch3';
-            else if (filename === 'chapter-04.html') pageId = 'ch4';
-            else if (filename === 'chapter-05.html') pageId = 'ch5';
-            else if (filename === 'chapter-06.html') pageId = 'ch6';
-            else if (filename === 'chapter-07.html') pageId = 'ch7';
-            else if (filename === 'chapter-08.html') pageId = 'ch8';
-            else if (filename === 'chapter-09.html') pageId = 'ch9';
-            else if (filename === 'chapter-10.html') pageId = 'ch10';
-            else if (filename === 'chapter-11.html') pageId = 'ch11';
-            else if (filename === 'chapter-12.html') pageId = 'ch12';
-            else if (filename === 'chapter-13.html') pageId = 'ch13';
-            else if (filename === 'chapter-14.html') pageId = 'ch14';
-            else if (filename === 'chapter-15.html') pageId = 'ch15';
-            else if (filename === 'chapter-16.html') pageId = 'ch16';
-            else if (filename === 'chapter-17.html') pageId = 'ch17';
-            else if (filename === 'chapter-18.html') pageId = 'ch18';
-            else if (filename === 'chapter-19.html') pageId = 'ch19';
-            else if (filename === 'chapter-20.html') pageId = 'ch20';
-            else if (filename === 'chapter-21.html') pageId = 'ch21';
-
-            // Add appropriate container classes based on file type
-            let containerClass = "min-h-screen";
-            if (filename === 'cover.html') {
-                containerClass = "cover-page"; // Cover uses its own styling
-            } else {
-                containerClass += " academic-content"; // All other pages use academic styling
-            }
-
-            combinedHTML += `
-    <div class="${containerClass} ${index > 0 ? 'page-break' : ''}" id="${pageId}">
-        ${bodyMatch[1]}
-    </div>
-            `;
+    console.log(`✅ Adding ${filename}`);
+    const content = fs.readFileSync(filename, 'utf8');
+    
+    // Extract body content (remove DOCTYPE, html, head, and body tags)
+    const bodyMatch = content.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    if (bodyMatch) {
+        let bodyContent = bodyMatch[1];
+        
+        // Add anchor ID for chapters (skip cover, preface, toc)
+        if (filename.startsWith('chapter-')) {
+            const chapterNum = filename.match(/chapter-(\d+)/)[1];
+            const chapterAnchor = `<div id="ch${parseInt(chapterNum)}"></div>\n`;
+            bodyContent = chapterAnchor + bodyContent;
         }
+        
+        // Add appropriate container classes based on file type
+        let containerClass = "min-h-screen";
+        if (filename === 'cover.html') {
+            containerClass = "cover-page";
+        } else {
+            containerClass += " academic-content";
+        }
+
+        combinedHTML += `
+    <div class="${containerClass} ${index > 0 ? 'page-break' : ''}">
+        ${bodyContent}
+    </div>
+        `;
     } else {
         console.log(`❌ File not found: ${filename}`);
     }
@@ -479,14 +359,13 @@ console.log('🎉 Essential Algorithms Handbook built!');
 console.log('📖 Output: ESSENTIAL-ALGORITHMS-HANDBOOK.html');
 console.log(`📏 File size: ${Math.round(combinedHTML.length / 1024)} KB`);
 console.log('');
-console.log('✨ Current Progress:');
-console.log('  📝 Front Matter: Complete (5 sections)');
-console.log('  🔍 Part I - Searching Algorithms: Complete (7 algorithms)');
-console.log('  📊 Part II - Sorting Algorithms: Complete (10/10 algorithms)');
-console.log('  🔗 Part III - Graph Algorithms: In Progress (4/? algorithms)');
-console.log('  🌳 Parts IV-XIII: Pending (49 algorithms)');
+console.log('✨ Features:');
+console.log('  📝 Separate files for each section');
+console.log('  🎨 Academic book styling');
+console.log('  🔗 Clean navigation');
+console.log('  🖨️ Print-ready');
 console.log('');
-console.log('📚 Total: 21/70 algorithms completed (30%)');
-console.log('');
-console.log('🖨️ Ready for PDF conversion!');
-console.log('💡 To continue: Add more chapter files and update the files array');
+console.log('📚 To add more chapters:');
+console.log('  1. Create chapter-XX.html files');
+console.log('  2. Add them to the files array');
+console.log('  3. Run: node simple-build.js');

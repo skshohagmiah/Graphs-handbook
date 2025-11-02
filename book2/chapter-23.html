@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 23 - Matrix Chain Multiplication</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 23</div>
+    <div class="chapter-title">Matrix Chain Multiplication</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        <strong>Matrix Chain Multiplication</strong> determines the optimal way to parenthesize a chain of matrix multiplications to minimize the total number of scalar multiplications. It's a classic dynamic programming problem that demonstrates optimal substructure and is fundamental in computational linear algebra and compiler optimization.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Array of matrix dimensions where matrix i has dimensions p[i-1] × p[i]<br>
+        <strong>Output:</strong> Minimum number of scalar multiplications needed<br>
+        <strong>Key Properties:</strong> Matrix multiplication is associative, different parenthesizations have different costs
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Dynamic Programming Approach:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Create DP table: dp[i][j] = minimum multiplications for matrices from i to j<br>
+        <strong>2.</strong> Initialize base cases: dp[i][i] = 0 (single matrix needs 0 multiplications)<br>
+        <strong>3.</strong> Fill table for increasing chain lengths:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• For length L from 2 to n:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- For each starting position i:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;* Try all possible split points k between i and j<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;* dp[i][j] = min(dp[i][k] + dp[k+1][j] + p[i-1]*p[k]*p[j])<br>
+        <strong>4.</strong> Result: dp[1][n] gives minimum multiplications for all matrices
+    </p>
+    
+    <p class="academic-text">
+        <strong>Optimal Parenthesization:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Maintain split table to track optimal split points<br>
+        <strong>2.</strong> Use recursive function to construct parenthesization string<br>
+        <strong>3.</strong> Build from split points stored during DP computation
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">class MatrixChainMultiplication {
+public:
+    // Find minimum number of scalar multiplications
+    int matrixChainOrder(vector&lt;int&gt;&amp; p) {
+        int n = p.size() - 1;  // Number of matrices
+        
+        // dp[i][j] = minimum multiplications for matrices from i to j
+        vector&lt;vector&lt;int&gt;&gt; dp(n + 1, vector&lt;int&gt;(n + 1, 0));
+        
+        // Fill for chain lengths from 2 to n
+        for (int length = 2; length &lt;= n; length++) {
+            for (int i = 1; i &lt;= n - length + 1; i++) {
+                int j = i + length - 1;
+                dp[i][j] = INT_MAX;
+                
+                // Try all possible split points
+                for (int k = i; k &lt; j; k++) {
+                    int cost = dp[i][k] + dp[k + 1][j] + p[i - 1] * p[k] * p[j];
+                    dp[i][j] = min(dp[i][j], cost);
+                }
+            }
+        }
+        
+        return dp[1][n];
+    }
+    
+    // Find optimal parenthesization
+    pair&lt;int, string&gt; matrixChainOrderWithParens(vector&lt;int&gt;&amp; p) {
+        int n = p.size() - 1;
+        
+        vector&lt;vector&lt;int&gt;&gt; dp(n + 1, vector&lt;int&gt;(n + 1, 0));
+        vector&lt;vector&lt;int&gt;&gt; split(n + 1, vector&lt;int&gt;(n + 1, 0));
+        
+        // Fill DP table and track split points
+        for (int length = 2; length &lt;= n; length++) {
+            for (int i = 1; i &lt;= n - length + 1; i++) {
+                int j = i + length - 1;
+                dp[i][j] = INT_MAX;
+                
+                for (int k = i; k &lt; j; k++) {
+                    int cost = dp[i][k] + dp[k + 1][j] + p[i - 1] * p[k] * p[j];
+                    if (cost &lt; dp[i][j]) {
+                        dp[i][j] = cost;
+                        split[i][j] = k;
+                    }
+                }
+            }
+        }
+        
+        string parenthesization = constructParenthesization(split, 1, n);
+        return {dp[1][n], parenthesization};
+    }
+    
+    // Memoized recursive approach
+    int matrixChainMemo(vector&lt;int&gt;&amp; p) {
+        int n = p.size() - 1;
+        vector&lt;vector&lt;int&gt;&gt; memo(n + 1, vector&lt;int&gt;(n + 1, -1));
+        return matrixChainMemoHelper(p, 1, n, memo);
+    }
+    
+    // Print optimal parenthesization
+    void printOptimalParens(vector&lt;vector&lt;int&gt;&gt;&amp; split, int i, int j) {
+        if (i == j) {
+            cout &lt;&lt; "M" &lt;&lt; i;
+        } else {
+            cout &lt;&lt; "(";
+            printOptimalParens(split, i, split[i][j]);
+            printOptimalParens(split, split[i][j] + 1, j);
+            cout &lt;&lt; ")";
+        }
+    }
+    
+    // Matrix chain multiplication with actual matrices
+    vector&lt;vector&lt;int&gt;&gt; multiplyMatrices(const vector&lt;vector&lt;int&gt;&gt;&amp; A, 
+                                        const vector&lt;vector&lt;int&gt;&gt;&amp; B) {
+        int rowsA = A.size();
+        int colsA = A[0].size();
+        int colsB = B[0].size();
+        
+        vector&lt;vector&lt;int&gt;&gt; result(rowsA, vector&lt;int&gt;(colsB, 0));
+        
+        for (int i = 0; i &lt; rowsA; i++) {
+            for (int j = 0; j &lt; colsB; j++) {
+                for (int k = 0; k &lt; colsA; k++) {
+                    result[i][j] += A[i][k] * B[k][j];
+                }
+            }
+        }
+        
+        return result;
+    }
+    
+    // Count total parenthesizations (Catalan number)
+    long long countParenthesizations(int n) {
+        if (n &lt;= 1) return 1;
+        
+        vector&lt;long long&gt; catalan(n + 1, 0);
+        catalan[0] = catalan[1] = 1;
+        
+        for (int i = 2; i &lt;= n; i++) {
+            for (int j = 0; j &lt; i; j++) {
+                catalan[i] += catalan[j] * catalan[i - 1 - j];
+            }
+        }
+        
+        return catalan[n - 1];  // n-1 for n matrices
+    }
+    
+    // Matrix chain with different data types
+    template&lt;typename T&gt;
+    T matrixChainGeneric(vector&lt;int&gt;&amp; p) {
+        int n = p.size() - 1;
+        vector&lt;vector&lt;T&gt;&gt; dp(n + 1, vector&lt;T&gt;(n + 1, 0));
+        
+        for (int length = 2; length &lt;= n; length++) {
+            for (int i = 1; i &lt;= n - length + 1; i++) {
+                int j = i + length - 1;
+                dp[i][j] = numeric_limits&lt;T&gt;::max();
+                
+                for (int k = i; k &lt; j; k++) {
+                    T cost = dp[i][k] + dp[k + 1][j] + 
+                            static_cast&lt;T&gt;(p[i - 1]) * p[k] * p[j];
+                    dp[i][j] = min(dp[i][j], cost);
+                }
+            }
+        }
+        
+        return dp[1][n];
+    }
+    
+private:
+    int matrixChainMemoHelper(vector&lt;int&gt;&amp; p, int i, int j, 
+                             vector&lt;vector&lt;int&gt;&gt;&amp; memo) {
+        if (i == j) return 0;
+        
+        if (memo[i][j] != -1) return memo[i][j];
+        
+        memo[i][j] = INT_MAX;
+        for (int k = i; k &lt; j; k++) {
+            int cost = matrixChainMemoHelper(p, i, k, memo) +
+                      matrixChainMemoHelper(p, k + 1, j, memo) +
+                      p[i - 1] * p[k] * p[j];
+            memo[i][j] = min(memo[i][j], cost);
+        }
+        
+        return memo[i][j];
+    }
+    
+    string constructParenthesization(vector&lt;vector&lt;int&gt;&gt;&amp; split, int i, int j) {
+        if (i == j) {
+            return "M" + to_string(i);
+        } else {
+            return "(" + constructParenthesization(split, i, split[i][j]) +
+                   " × " + constructParenthesization(split, split[i][j] + 1, j) + ")";
+        }
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+    
+    <div class="definition-box">
+        <strong>Time Complexity:</strong> O(n³)<br>
+        Three nested loops: chain length, starting position, split point<br><br>
+        <strong>Space Complexity:</strong> O(n²)<br>
+        DP table: O(n²), Split table: O(n²), Recursion stack: O(n)
+    </div>
+
+    <div class="section-title">Why Order Matters</div>
+    
+    <p class="academic-text">
+        <strong>Example:</strong> Matrices A(1×100), B(100×1), C(1×100)<br>
+        <strong>(A×B)×C:</strong> 1×100×1 + 1×1×100 = 200 operations<br>
+        <strong>A×(B×C):</strong> 100×1×100 + 1×100×100 = 20,000 operations<br>
+        <strong>Difference:</strong> 100× more operations with wrong parenthesization!
+    </p>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Compiler Optimization:</strong> Optimizing matrix multiplication chains in scientific computing and graphics programming.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Database Query Optimization:</strong> Determining optimal join order in relational database query execution plans.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Computer Graphics:</strong> Optimizing transformation matrix chains in 3D graphics pipelines and game engines.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Associative but not commutative</strong> - order of operations matters for cost<br>
+        ✅ <strong>Optimal substructure</strong> - optimal solution contains optimal subsolutions<br>
+        ✅ <strong>O(n³) time complexity</strong> - three nested loops for DP solution<br>
+        ✅ <strong>Catalan numbers</strong> - total number of parenthesizations grows exponentially<br>
+        ✅ <strong>Real-world impact</strong> - dramatic performance differences in practice
+    </p>
+</body>
+</html>

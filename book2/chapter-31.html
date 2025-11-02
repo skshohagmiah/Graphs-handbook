@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 31 - Huffman Coding</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 31</div>
+    <div class="chapter-title">Huffman Coding</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        <strong>Huffman Coding</strong> is a greedy algorithm for lossless data compression that assigns variable-length codes to characters based on their frequencies. Characters with higher frequencies get shorter codes, resulting in optimal prefix-free encoding. It's fundamental in file compression and data transmission.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Characters with their frequencies<br>
+        <strong>Output:</strong> Optimal prefix-free binary codes for each character<br>
+        <strong>Key Properties:</strong> Greedy construction, optimal compression, prefix-free codes
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Huffman Tree Construction:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Create leaf nodes for each character with their frequencies<br>
+        <strong>2.</strong> Build min-heap of all leaf nodes (ordered by frequency)<br>
+        <strong>3.</strong> While heap has more than one node:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Extract two nodes with minimum frequency<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Create new internal node with these as children<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Set frequency = sum of children's frequencies<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Insert new node back into heap<br>
+        <strong>4.</strong> Remaining node is root of Huffman tree
+    </p>
+    
+    <p class="academic-text">
+        <strong>Code Generation:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Traverse tree from root to each leaf<br>
+        <strong>2.</strong> Assign '0' for left edge, '1' for right edge<br>
+        <strong>3.</strong> Path from root to leaf gives character's code<br>
+        <strong>4.</strong> Codes are prefix-free by construction
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">struct HuffmanNode {
+    char character;
+    int frequency;
+    HuffmanNode* left;
+    HuffmanNode* right;
+    
+    HuffmanNode(char c, int f) : character(c), frequency(f), left(nullptr), right(nullptr) {}
+    HuffmanNode(int f) : character('\0'), frequency(f), left(nullptr), right(nullptr) {}
+};
+
+struct Compare {
+    bool operator()(HuffmanNode* a, HuffmanNode* b) {
+        if (a-&gt;frequency == b-&gt;frequency) {
+            return a-&gt;character &gt; b-&gt;character;  // Tie-breaking for consistency
+        }
+        return a-&gt;frequency &gt; b-&gt;frequency;
+    }
+};
+
+class HuffmanCoding {
+public:
+    // Build Huffman tree
+    HuffmanNode* buildHuffmanTree(const map&lt;char, int&gt;&amp; frequencies) {
+        priority_queue&lt;HuffmanNode*, vector&lt;HuffmanNode*&gt;, Compare&gt; minHeap;
+        
+        // Create leaf nodes and add to heap
+        for (const auto&amp; pair : frequencies) {
+            minHeap.push(new HuffmanNode(pair.first, pair.second));
+        }
+        
+        // Build tree
+        while (minHeap.size() &gt; 1) {
+            HuffmanNode* right = minHeap.top(); minHeap.pop();
+            HuffmanNode* left = minHeap.top(); minHeap.pop();
+            
+            HuffmanNode* merged = new HuffmanNode(left-&gt;frequency + right-&gt;frequency);
+            merged-&gt;left = left;
+            merged-&gt;right = right;
+            
+            minHeap.push(merged);
+        }
+        
+        return minHeap.top();
+    }
+    
+    // Generate Huffman codes
+    void generateCodes(HuffmanNode* root, const string&amp; code, map&lt;char, string&gt;&amp; codes) {
+        if (!root) return;
+        
+        // Leaf node
+        if (!root-&gt;left &amp;&amp; !root-&gt;right) {
+            codes[root-&gt;character] = code.empty() ? "0" : code;  // Handle single character case
+            return;
+        }
+        
+        generateCodes(root-&gt;left, code + "0", codes);
+        generateCodes(root-&gt;right, code + "1", codes);
+    }
+    
+    // Complete Huffman encoding
+    pair&lt;map&lt;char, string&gt;, HuffmanNode*&gt; huffmanEncode(const string&amp; text) {
+        // Count frequencies
+        map&lt;char, int&gt; frequencies;
+        for (char c : text) {
+            frequencies[c]++;
+        }
+        
+        // Build tree
+        HuffmanNode* root = buildHuffmanTree(frequencies);
+        
+        // Generate codes
+        map&lt;char, string&gt; codes;
+        generateCodes(root, "", codes);
+        
+        return {codes, root};
+    }
+    
+    // Encode text using Huffman codes
+    string encode(const string&amp; text, const map&lt;char, string&gt;&amp; codes) {
+        string encoded = "";
+        for (char c : text) {
+            encoded += codes.at(c);
+        }
+        return encoded;
+    }
+    
+    // Decode using Huffman tree
+    string decode(const string&amp; encoded, HuffmanNode* root) {
+        string decoded = "";
+        HuffmanNode* current = root;
+        
+        for (char bit : encoded) {
+            if (bit == '0') {
+                current = current-&gt;left;
+            } else {
+                current = current-&gt;right;
+            }
+            
+            // Leaf node reached
+            if (!current-&gt;left &amp;&amp; !current-&gt;right) {
+                decoded += current-&gt;character;
+                current = root;
+            }
+        }
+        
+        return decoded;
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+        Code generation: O(n), Encoding/Decoding: O(m) where m is text length<br><br>
+        <strong>Space Complexity:</strong> O(n)<br>
+        Tree storage: O(n), Code table: O(n)
+    </div>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>File Compression:</strong> ZIP, GZIP, and other compression formats use Huffman coding as a core component.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Image Compression:</strong> JPEG uses Huffman coding for entropy encoding after quantization.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Network Protocols:</strong> HTTP/2 uses HPACK compression which includes Huffman coding for header compression.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Optimal prefix-free codes</strong> - greedy algorithm produces optimal solution<br>
+        ✅ <strong>Frequency-based encoding</strong> - common characters get shorter codes<br>
+        ✅ <strong>Tree-based construction</strong> - binary tree ensures prefix-free property<br>
+        ✅ <strong>Lossless compression</strong> - perfect reconstruction of original data<br>
+        ✅ <strong>Foundation for compression</strong> - used in many modern compression algorithms
+    </p>
+</body>
+</html>

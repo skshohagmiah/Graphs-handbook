@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 33 - Sudoku Solver</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 33</div>
+    <div class="chapter-title">Sudoku Solver</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        The <strong>Sudoku Solver</strong> uses backtracking to fill a 9×9 grid with digits 1-9 such that each row, column, and 3×3 subgrid contains all digits exactly once. It's a classic constraint satisfaction problem that demonstrates advanced backtracking techniques with multiple constraint types.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Partially filled 9×9 Sudoku grid (0 represents empty cells)<br>
+        <strong>Output:</strong> Complete valid Sudoku solution or indication if unsolvable<br>
+        <strong>Key Properties:</strong> Multiple constraints, backtracking with pruning, unique solution property
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Backtracking Algorithm Steps:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Find next empty cell (value = 0)<br>
+        <strong>2.</strong> For each digit 1-9:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Check if digit is valid in current position<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Validity: not in same row, column, or 3×3 box<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If valid: place digit and recursively solve remaining<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If recursive call succeeds: solution found<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If recursive call fails: backtrack (remove digit)<br>
+        <strong>3.</strong> If no digit works: return false (backtrack)<br>
+        <strong>4.</strong> Base case: if no empty cells remain, puzzle solved
+    </p>
+    
+    <p class="academic-text">
+        <strong>Optimization Strategies:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>Most Constrained Variable:</strong> Choose cell with fewest possible values<br>
+        <strong>Constraint Propagation:</strong> Update possible values after each placement<br>
+        <strong>Naked Singles:</strong> Fill cells with only one possible value immediately
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">bool solveSudoku(vector&lt;vector&lt;int&gt;&gt;&amp; board) {
+    for (int i = 0; i &lt; 9; i++) {
+        for (int j = 0; j &lt; 9; j++) {
+            if (board[i][j] == 0) {
+                for (int num = 1; num &lt;= 9; num++) {
+                    if (isValid(board, i, j, num)) {
+                        board[i][j] = num;
+                        if (solveSudoku(board)) return true;
+                        board[i][j] = 0;  // Backtrack
+                    }
+                }
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool isValid(vector&lt;vector&lt;int&gt;&gt;&amp; board, int row, int col, int num) {
+    // Check row and column
+    for (int i = 0; i &lt; 9; i++) {
+        if (board[row][i] == num || board[i][col] == num) return false;
+    }
+    
+    // Check 3x3 box
+    int boxRow = (row / 3) * 3, boxCol = (col / 3) * 3;
+        }
+        
+        return true;
+    }
+    
+    // Find empty cell with most constraints (MRV heuristic)
+    pair&lt;int, int&gt; findMostConstrainedCell(const vector&lt;vector&lt;int&gt;&gt;&amp; board) {
+        With optimizations: significantly better in practice<br><br>
+        <strong>Space Complexity:</strong> O(n×n)<br>
+        Recursion stack: O(n×n), Constraint sets: O(n×n)
+    </div>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Puzzle Games:</strong> Template for solving various logic puzzles and constraint-based games.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Scheduling Problems:</strong> Resource allocation with multiple constraints and conflict resolution.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Configuration Problems:</strong> System configuration where components must satisfy multiple constraints.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Advanced backtracking</strong> - multiple constraint types and optimization heuristics<br>
+        ✅ <strong>Constraint satisfaction</strong> - efficient constraint checking and propagation<br>
+        ✅ <strong>Heuristic improvements</strong> - MRV, constraint propagation, naked singles<br>
+        ✅ <strong>Puzzle generation</strong> - creating valid puzzles with unique solutions<br>
+        ✅ <strong>Real-world CSP template</strong> - applicable to many constraint satisfaction problems
+    </p>
+</body>
+</html>

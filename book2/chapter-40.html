@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 40 - Sliding Window Maximum</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 40</div>
+    <div class="chapter-title">Sliding Window Maximum</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        <strong>Sliding Window Maximum</strong> finds the maximum element in every contiguous subarray of size k in an array. This problem demonstrates advanced data structure usage and is fundamental for real-time analytics, stock price analysis, and streaming data processing where we need to track maximums in moving windows.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Array of integers and window size k<br>
+        <strong>Output:</strong> Array of maximum values for each sliding window<br>
+        <strong>Key Properties:</strong> Deque-based optimization, O(n) time complexity, monotonic queue technique
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Deque-Based Approach (Optimal):</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Use deque to store indices of array elements<br>
+        <strong>2.</strong> Maintain deque in decreasing order of element values<br>
+        <strong>3.</strong> For each element:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Remove indices outside current window from front<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Remove indices with smaller values from back<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Add current index to back<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Front of deque gives maximum for current window<br>
+        <strong>4.</strong> Key Insight: Maintain monotonic decreasing deque for efficient maximum queries
+    </p>
+    
+    <p class="academic-text">
+        <strong>Alternative Approaches:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>Naive:</strong> Check all elements in each window - O(nk)<br>
+        <strong>Segment Tree:</strong> Range maximum queries - O(n log k)<br>
+        <strong>Sparse Table:</strong> Precomputed range maximums - O(n log n) preprocessing, O(1) query
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">vector&lt;int&gt; maxSlidingWindow(vector&lt;int&gt;&amp; nums, int k) {
+    vector&lt;int&gt; result;
+    deque&lt;int&gt; dq;  // Store indices
+    
+    for (int i = 0; i &lt; nums.size(); i++) {
+        // Remove indices outside window
+        while (!dq.empty() &amp;&amp; dq.front() &lt;= i - k) {
+            dq.pop_front();
+        }
+        
+        // Remove smaller elements from back
+        while (!dq.empty() &amp;&amp; nums[dq.back()] &lt;= nums[i]) {
+            dq.pop_back();
+        }
+        
+        dq.push_back(i);
+        
+        // Add maximum when window complete
+        if (i &gt;= k - 1) {
+            result.push_back(nums[dq.front()]);
+        }
+    }
+    return result;
+}</div>
+
+    <div class="section-title">Complexity Analysis</div>
+        
+        // Verify results are same
+        cout &lt;&lt; "Results match: " &lt;&lt; (result1 == result2 &amp;&amp; result2 == result3 ? "Yes" : "No") &lt;&lt; endl;
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+    
+    <div class="definition-box">
+        <strong>Time Complexity:</strong> O(n)<br>
+        Each element is added and removed from deque at most once<br>
+        Amortized O(1) per element<br><br>
+        <strong>Space Complexity:</strong> O(k)<br>
+        Deque stores at most k indices<br>
+        Result array: O(n-k+1)
+    </div>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Financial Analysis:</strong> Finding maximum stock prices in sliding time windows for technical analysis and trading algorithms.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Real-time Analytics:</strong> Monitoring maximum values in streaming data for performance metrics and anomaly detection.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Image Processing:</strong> Maximum filters in computer vision for noise reduction and feature enhancement.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Deque-based optimization</strong> - maintains monotonic decreasing order<br>
+        ✅ <strong>Linear time complexity</strong> - O(n) instead of naive O(nk)<br>
+        ✅ <strong>Monotonic queue technique</strong> - fundamental pattern for sliding window problems<br>
+        ✅ <strong>Space-time tradeoff</strong> - O(k) space for O(n) time improvement<br>
+        ✅ <strong>Extensible pattern</strong> - works for minimum, custom comparators, 2D arrays
+    </p>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 25 - Sieve of Eratosthenes</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 25</div>
+    <div class="chapter-title">Sieve of Eratosthenes</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        The <strong>Sieve of Eratosthenes</strong> is an ancient algorithm for finding all prime numbers up to a given limit n. It works by iteratively marking the multiples of each prime number as composite, leaving only the prime numbers unmarked. It's one of the most efficient algorithms for finding multiple primes and is fundamental in number theory.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Upper limit n<br>
+        <strong>Output:</strong> All prime numbers from 2 to n<br>
+        <strong>Key Properties:</strong> Eliminates composites systematically, optimal for finding many primes
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Basic Sieve Algorithm:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Create boolean array isPrime[0...n] and initialize all entries as true<br>
+        <strong>2.</strong> Set isPrime[0] = isPrime[1] = false (0 and 1 are not prime)<br>
+        <strong>3.</strong> For each number i from 2 to √n:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If isPrime[i] is true (i is prime):<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Mark all multiples of i (starting from i²) as composite<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- For j = i², i²+i, i²+2i, ... ≤ n: isPrime[j] = false<br>
+        <strong>4.</strong> All numbers i where isPrime[i] = true are prime
+    </p>
+    
+    <p class="academic-text">
+        <strong>Optimizations:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Only check up to √n (larger factors already covered)<br>
+        <strong>2.</strong> Start marking from i² (smaller multiples already marked)<br>
+        <strong>3.</strong> Skip even numbers after 2 (segmented sieve)<br>
+        <strong>4.</strong> Use bit manipulation for space efficiency
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">class SieveOfEratosthenes {
+public:
+    // Basic sieve implementation
+    vector&lt;bool&gt; sieve(int n) {
+        vector&lt;bool&gt; isPrime(n + 1, true);
+        isPrime[0] = isPrime[1] = false;
+        
+        for (int i = 2; i * i &lt;= n; i++) {
+            if (isPrime[i]) {
+                // Mark all multiples of i starting from i²
+                for (int j = i * i; j &lt;= n; j += i) {
+                    isPrime[j] = false;
+                }
+            }
+        }
+        
+        return isPrime;
+    }
+    
+    // Get list of prime numbers
+    vector&lt;int&gt; getPrimes(int n) {
+        vector&lt;bool&gt; isPrime = sieve(n);
+        vector&lt;int&gt; primes;
+        
+        for (int i = 2; i &lt;= n; i++) {
+            if (isPrime[i]) {
+                primes.push_back(i);
+            }
+        }
+        
+        return primes;
+    }
+    
+    // Optimized sieve (skip even numbers)
+    vector&lt;int&gt; sieveOptimized(int n) {
+        if (n &lt; 2) return {};
+        if (n == 2) return {2};
+        
+        vector&lt;int&gt; primes = {2};
+        vector&lt;bool&gt; isPrime((n + 1) / 2, true);  // Only odd numbers
+        
+        for (int i = 3; i * i &lt;= n; i += 2) {
+            if (isPrime[i / 2]) {
+                // Mark odd multiples of i
+                for (int j = i * i; j &lt;= n; j += 2 * i) {
+                    isPrime[j / 2] = false;
+                }
+            }
+        }
+        
+        // Collect odd primes
+        for (int i = 3; i &lt;= n; i += 2) {
+            if (isPrime[i / 2]) {
+                primes.push_back(i);
+            }
+        }
+        
+        return primes;
+    }
+    
+    // Segmented sieve for large ranges
+    vector&lt;int&gt; segmentedSieve(int low, int high) {
+        // First find all primes up to √high
+        int limit = sqrt(high) + 1;
+        vector&lt;int&gt; basePrimes = getPrimes(limit);
+        
+        // Create array for segment [low, high]
+        vector&lt;bool&gt; isPrime(high - low + 1, true);
+        
+        for (int prime : basePrimes) {
+            // Find minimum number in [low, high] that is multiple of prime
+            int start = max(prime * prime, (low + prime - 1) / prime * prime);
+            
+            // Mark multiples of prime in segment
+            for (int j = start; j &lt;= high; j += prime) {
+                isPrime[j - low] = false;
+            }
+        }
+        
+        vector&lt;int&gt; primes;
+        for (int i = max(2, low); i &lt;= high; i++) {
+            if (isPrime[i - low]) {
+                primes.push_back(i);
+            }
+        }
+        
+        return primes;
+    }
+    
+    // Bitwise sieve (space optimized)
+    class BitSieve {
+    private:
+        vector&lt;uint32_t&gt; bits;
+        int n;
+        
+        void setBit(int pos) {
+            bits[pos / 32] |= (1U &lt;&lt; (pos % 32));
+        }
+        
+        bool getBit(int pos) {
+            return bits[pos / 32] &amp; (1U &lt;&lt; (pos % 32));
+        }
+        
+    public:
+        BitSieve(int limit) : n(limit) {
+            bits.resize((n + 31) / 32, 0);
+            
+            // Sieve algorithm
+            for (int i = 2; i * i &lt;= n; i++) {
+                if (!getBit(i)) {  // i is prime
+                    for (int j = i * i; j &lt;= n; j += i) {
+                        setBit(j);  // Mark as composite
+                    }
+                }
+            }
+        }
+        
+        bool isPrime(int num) {
+            if (num &lt; 2) return false;
+            return !getBit(num);
+        }
+        
+        vector&lt;int&gt; getAllPrimes() {
+            vector&lt;int&gt; primes;
+            for (int i = 2; i &lt;= n; i++) {
+                if (isPrime(i)) {
+                    primes.push_back(i);
+                }
+            }
+            return primes;
+        }
+    };
+    
+    // Count primes up to n
+    int countPrimes(int n) {
+        if (n &lt; 2) return 0;
+        
+        vector&lt;bool&gt; isPrime(n, true);
+        isPrime[0] = isPrime[1] = false;
+        
+        for (int i = 2; i * i &lt; n; i++) {
+            if (isPrime[i]) {
+                for (int j = i * i; j &lt; n; j += i) {
+                    isPrime[j] = false;
+                }
+            }
+        }
+        
+        return count(isPrime.begin(), isPrime.end(), true);
+    }
+    
+    // Prime factorization using sieve
+    vector&lt;int&gt; primeFactors(int n) {
+        vector&lt;int&gt; spf(n + 1);  // Smallest prime factor
+        
+        // Initialize spf
+        for (int i = 1; i &lt;= n; i++) {
+            spf[i] = i;
+        }
+        
+        // Sieve to find smallest prime factors
+        for (int i = 2; i * i &lt;= n; i++) {
+            if (spf[i] == i) {  // i is prime
+                for (int j = i * i; j &lt;= n; j += i) {
+                    if (spf[j] == j) {
+                        spf[j] = i;
+                    }
+                }
+            }
+        }
+        
+        vector&lt;int&gt; factors;
+        while (n &gt; 1) {
+            factors.push_back(spf[n]);
+            n /= spf[n];
+        }
+        
+        return factors;
+    }
+    
+    // Linear sieve (most efficient)
+    vector&lt;int&gt; linearSieve(int n) {
+        vector&lt;int&gt; spf(n + 1, 0);
+        vector&lt;int&gt; primes;
+        
+        for (int i = 2; i &lt;= n; i++) {
+            if (spf[i] == 0) {
+                spf[i] = i;
+                primes.push_back(i);
+            }
+            
+            for (int j = 0; j &lt; primes.size() &amp;&amp; primes[j] &lt;= spf[i] &amp;&amp; i * primes[j] &lt;= n; j++) {
+                spf[i * primes[j]] = primes[j];
+            }
+        }
+        
+        return primes;
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+    
+    <div class="definition-box">
+        <strong>Time Complexity:</strong> O(n log log n)<br>
+        Each prime p marks n/p numbers, sum over all primes gives n log log n<br><br>
+        <strong>Space Complexity:</strong> O(n)<br>
+        Boolean array: O(n), Optimized versions can reduce to O(n/32) bits
+    </div>
+
+    <div class="section-title">Why O(n log log n)?</div>
+    
+    <p class="academic-text">
+        <strong>Work Analysis:</strong> Prime p does n/p work marking multiples<br>
+        <strong>Total Work:</strong> n(1/2 + 1/3 + 1/5 + 1/7 + ...) = n × H_p ≈ n log log n<br>
+        <strong>Harmonic Series:</strong> Sum of reciprocals of primes grows as log log n
+    </p>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Cryptography:</strong> Generating large prime numbers for RSA key generation and other cryptographic protocols.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Number Theory Research:</strong> Studying prime distribution, twin primes, and other mathematical conjectures.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Competitive Programming:</strong> Preprocessing step for problems involving prime factorization and divisibility.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Ancient but optimal</strong> - discovered by Eratosthenes around 200 BC<br>
+        ✅ <strong>O(n log log n) complexity</strong> - very efficient for finding many primes<br>
+        ✅ <strong>Multiple optimizations</strong> - segmented, bitwise, linear sieves<br>
+        ✅ <strong>Preprocessing power</strong> - enables fast prime-related queries<br>
+        ✅ <strong>Space-time tradeoffs</strong> - various implementations for different constraints
+    </p>
+</body>
+</html>

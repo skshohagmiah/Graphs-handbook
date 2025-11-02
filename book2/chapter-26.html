@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 26 - Kadane's Algorithm</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 26</div>
+    <div class="chapter-title">Kadane's Algorithm</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        <strong>Kadane's Algorithm</strong> finds the maximum sum of any contiguous subarray within a one-dimensional array of numbers. It's a classic dynamic programming algorithm that solves the Maximum Subarray Problem in linear time, making it essential for financial analysis, signal processing, and optimization problems.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Array of integers (can contain negative numbers)<br>
+        <strong>Output:</strong> Maximum sum of any contiguous subarray<br>
+        <strong>Key Properties:</strong> Linear time, constant space, handles all negative arrays
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Kadane's Algorithm Steps:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Initialize maxSoFar = first element, maxEndingHere = first element<br>
+        <strong>2.</strong> For each element from index 1 to n-1:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• maxEndingHere = max(current element, maxEndingHere + current element)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• maxSoFar = max(maxSoFar, maxEndingHere)<br>
+        <strong>3.</strong> Return maxSoFar as the maximum subarray sum<br>
+        <strong>4.</strong> The key insight: either start a new subarray or extend the existing one
+    </p>
+    
+    <p class="academic-text">
+        <strong>Intuition:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>maxEndingHere:</strong> Maximum sum ending at current position<br>
+        <strong>Decision:</strong> At each step, decide whether to continue previous subarray or start fresh<br>
+        <strong>Global Maximum:</strong> Track the best sum seen so far across all positions
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">class KadaneAlgorithm {
+public:
+    // Basic Kadane's algorithm
+    int maxSubarraySum(vector&lt;int&gt;&amp; arr) {
+        if (arr.empty()) return 0;
+        
+        int maxSoFar = arr[0];
+        int maxEndingHere = arr[0];
+        
+        for (int i = 1; i &lt; arr.size(); i++) {
+            maxEndingHere = max(arr[i], maxEndingHere + arr[i]);
+            maxSoFar = max(maxSoFar, maxEndingHere);
+        }
+        
+        return maxSoFar;
+    }
+    
+    // Kadane's with subarray indices
+    struct SubarrayResult {
+        int maxSum;
+        int startIndex;
+        int endIndex;
+    };
+    
+    SubarrayResult maxSubarrayWithIndices(vector&lt;int&gt;&amp; arr) {
+        if (arr.empty()) return {0, -1, -1};
+        
+        int maxSoFar = arr[0];
+        int maxEndingHere = arr[0];
+        int start = 0, end = 0, tempStart = 0;
+        
+        for (int i = 1; i &lt; arr.size(); i++) {
+            if (maxEndingHere &lt; 0) {
+                maxEndingHere = arr[i];
+                tempStart = i;
+            } else {
+                maxEndingHere += arr[i];
+            }
+            
+            if (maxEndingHere &gt; maxSoFar) {
+                maxSoFar = maxEndingHere;
+                start = tempStart;
+                end = i;
+            }
+        }
+        
+        return {maxSoFar, start, end};
+    }
+    
+    // Handle all negative numbers case
+    int maxSubarraySumAllNegative(vector&lt;int&gt;&amp; arr) {
+        if (arr.empty()) return 0;
+        
+        // If all numbers are negative, return the maximum element
+        int maxElement = *max_element(arr.begin(), arr.end());
+        if (maxElement &lt; 0) {
+            return maxElement;
+        }
+        
+        return maxSubarraySum(arr);
+    }
+    
+    // 2D Kadane's algorithm (maximum sum rectangle)
+    int maxSumRectangle(vector&lt;vector&lt;int&gt;&gt;&amp; matrix) {
+        if (matrix.empty() || matrix[0].empty()) return 0;
+        
+        int rows = matrix.size();
+        int cols = matrix[0].size();
+        int maxSum = INT_MIN;
+        
+        // Try all possible top and bottom row combinations
+        for (int top = 0; top &lt; rows; top++) {
+            vector&lt;int&gt; temp(cols, 0);
+            
+            for (int bottom = top; bottom &lt; rows; bottom++) {
+                // Add current row to temp array
+                for (int i = 0; i &lt; cols; i++) {
+                    temp[i] += matrix[bottom][i];
+                }
+                
+                // Apply Kadane's algorithm on temp array
+                int currentSum = maxSubarraySum(temp);
+                maxSum = max(maxSum, currentSum);
+            }
+        }
+        
+        return maxSum;
+    }
+    
+    // Circular array maximum subarray
+    int maxSubarrayCircular(vector&lt;int&gt;&amp; arr) {
+        if (arr.empty()) return 0;
+        
+        // Case 1: Maximum subarray is non-circular (normal Kadane's)
+        int maxKadane = maxSubarraySum(arr);
+        
+        // Case 2: Maximum subarray is circular
+        // This equals total sum - minimum subarray sum
+        int totalSum = 0;
+        for (int num : arr) {
+            totalSum += num;
+        }
+        
+        // Find minimum subarray sum (negate array and find max)
+        vector&lt;int&gt; negArr(arr.size());
+        for (int i = 0; i &lt; arr.size(); i++) {
+            negArr[i] = -arr[i];
+        }
+        
+        int maxNegKadane = maxSubarraySum(negArr);
+        int minKadane = -maxNegKadane;
+        
+        // If all elements are negative, return maxKadane
+        if (totalSum == minKadane) {
+            return maxKadane;
+        }
+        
+        return max(maxKadane, totalSum - minKadane);
+    }
+    
+    // Maximum product subarray (variation)
+    int maxProductSubarray(vector&lt;int&gt;&amp; arr) {
+        if (arr.empty()) return 0;
+        
+        int maxSoFar = arr[0];
+        int maxEndingHere = arr[0];
+        int minEndingHere = arr[0];
+        
+        for (int i = 1; i &lt; arr.size(); i++) {
+            int temp = maxEndingHere;
+            maxEndingHere = max({arr[i], maxEndingHere * arr[i], minEndingHere * arr[i]});
+            minEndingHere = min({arr[i], temp * arr[i], minEndingHere * arr[i]});
+            maxSoFar = max(maxSoFar, maxEndingHere);
+        }
+        
+        return maxSoFar;
+    }
+    
+    // Maximum subarray sum with at most k elements
+    int maxSubarraySumWithKElements(vector&lt;int&gt;&amp; arr, int k) {
+        if (arr.empty() || k &lt;= 0) return 0;
+        
+        int n = arr.size();
+        int maxSum = INT_MIN;
+        
+        // Try all possible subarrays of length &lt;= k
+        for (int i = 0; i &lt; n; i++) {
+            int currentSum = 0;
+            for (int j = i; j &lt; min(i + k, n); j++) {
+                currentSum += arr[j];
+                maxSum = max(maxSum, currentSum);
+            }
+        }
+        
+        return maxSum;
+    }
+    
+    // Print the actual maximum subarray
+    void printMaxSubarray(vector&lt;int&gt;&amp; arr) {
+        SubarrayResult result = maxSubarrayWithIndices(arr);
+        
+        cout &lt;&lt; "Maximum subarray sum: " &lt;&lt; result.maxSum &lt;&lt; endl;
+        cout &lt;&lt; "Subarray: ";
+        for (int i = result.startIndex; i &lt;= result.endIndex; i++) {
+            cout &lt;&lt; arr[i] &lt;&lt; " ";
+        }
+        cout &lt;&lt; endl;
+    }
+    
+    // Count number of maximum subarrays
+    int countMaxSubarrays(vector&lt;int&gt;&amp; arr) {
+        if (arr.empty()) return 0;
+        
+        int maxSum = maxSubarraySum(arr);
+        int count = 0;
+        
+        // Check all possible subarrays
+        for (int i = 0; i &lt; arr.size(); i++) {
+            int currentSum = 0;
+            for (int j = i; j &lt; arr.size(); j++) {
+                currentSum += arr[j];
+                if (currentSum == maxSum) {
+                    count++;
+                }
+            }
+        }
+        
+        return count;
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+    
+    <div class="definition-box">
+        <strong>Time Complexity:</strong> O(n)<br>
+        Single pass through the array with constant work per element<br><br>
+        <strong>Space Complexity:</strong> O(1)<br>
+        Only uses a constant amount of extra space for variables
+    </div>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Financial Analysis:</strong> Finding the best time period for maximum profit in stock trading and portfolio analysis.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Signal Processing:</strong> Identifying the strongest signal segment in noisy data and image processing applications.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Bioinformatics:</strong> Finding regions of DNA sequences with maximum GC content or other biological properties.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Linear time solution</strong> - optimal O(n) complexity for maximum subarray<br>
+        ✅ <strong>Constant space</strong> - uses only O(1) additional memory<br>
+        ✅ <strong>Elegant simplicity</strong> - short algorithm with profound applications<br>
+        ✅ <strong>Many variations</strong> - circular arrays, 2D matrices, product subarrays<br>
+        ✅ <strong>Interview favorite</strong> - frequently asked in technical interviews
+    </p>
+</body>
+</html>

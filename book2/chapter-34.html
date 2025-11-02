@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 34 - Count Set Bits</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 34</div>
+    <div class="chapter-title">Count Set Bits</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        <strong>Count Set Bits</strong> (also known as Population Count or Hamming Weight) determines the number of 1-bits in the binary representation of an integer. This fundamental bit manipulation operation has applications in cryptography, data compression, and computer graphics, with several efficient algorithms available.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Integer n<br>
+        <strong>Output:</strong> Number of 1-bits in binary representation of n<br>
+        <strong>Key Properties:</strong> Bit manipulation, multiple algorithms, hardware support
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Brian Kernighan's Algorithm:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Initialize count = 0<br>
+        <strong>2.</strong> While n > 0:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Increment count<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Set n = n & (n-1) (removes rightmost set bit)<br>
+        <strong>3.</strong> Return count<br>
+        <strong>Key Insight:</strong> n & (n-1) always removes the rightmost set bit
+    </p>
+    
+    <p class="academic-text">
+        <strong>Lookup Table Method:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Precompute bit counts for all 8-bit values (0-255)<br>
+        <strong>2.</strong> Break input into 8-bit chunks<br>
+        <strong>3.</strong> Sum up bit counts from lookup table<br>
+        <strong>4.</strong> O(1) time per query after preprocessing
+    </p>
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">// Simple bit checking approach
+int countSetBits(int n) {
+    int count = 0;
+    
+    while (n) {
+        count += n & 1;    // Check if LSB is set
+        n >>= 1;           // Right shift to check next bit
+    }
+    
+    return count;
+}
+
+// Brian Kernighan's algorithm (more efficient)
+int countSetBitsOptimized(int n) {
+    int count = 0;
+    
+    while (n) {
+        count++;
+        n &= (n - 1);      // Remove rightmost set bit
+    }
+    
+    return count;
+}
+
+// Using built-in function
+int countSetBitsBuiltin(int n) {
+    return __builtin_popcount(n);
+}</div>
+    return __builtin_popcount(n);
+}</div>
+        Lookup table: O(1) after preprocessing<br>
+        SWAR method: O(1) - constant time<br><br>
+        <strong>Space Complexity:</strong> O(1) for most methods, O(256) for lookup table
+    </div>
+    
+    <p class="academic-text">
+        <strong>Cryptography:</strong> Hamming distance calculation for error detection and correction codes.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Computer Graphics:</strong> Alpha blending, texture compression, and pixel manipulation operations.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Database Systems:</strong> Bitmap indexes and efficient set operations on large datasets.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Multiple algorithms available</strong> - from simple to highly optimized<br>
+        ✅ <strong>Kernighan's algorithm elegant</strong> - removes rightmost set bit efficiently<br>
+        ✅ <strong>Hardware support common</strong> - modern CPUs have dedicated instructions<br>
+        ✅ <strong>Lookup tables effective</strong> - trade space for constant time queries<br>
+        ✅ <strong>Foundation for bit manipulation</strong> - essential building block for many algorithms
+    </p>
+</body>
+</html>

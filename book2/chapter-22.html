@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 22 - Edit Distance</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 22</div>
+    <div class="chapter-title">Edit Distance</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        The <strong>Edit Distance</strong> (also known as Levenshtein Distance) finds the minimum number of operations required to transform one string into another. The allowed operations are insertion, deletion, and substitution of characters. It's fundamental for spell checkers, DNA sequence analysis, and plagiarism detection.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Two strings str1 and str2<br>
+        <strong>Output:</strong> Minimum number of edit operations needed<br>
+        <strong>Key Properties:</strong> Three operations allowed, optimal substructure, symmetric distance
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Dynamic Programming Approach:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Create DP table: dp[i][j] = edit distance between str1[0...i-1] and str2[0...j-1]<br>
+        <strong>2.</strong> Initialize base cases:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• dp[0][j] = j (insert j characters)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• dp[i][0] = i (delete i characters)<br>
+        <strong>3.</strong> Fill table using recurrence relation:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If str1[i-1] == str2[j-1]: dp[i][j] = dp[i-1][j-1]<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Else: dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- dp[i-1][j] + 1: deletion<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- dp[i][j-1] + 1: insertion<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- dp[i-1][j-1] + 1: substitution<br>
+        <strong>4.</strong> Result: dp[m][n] where m, n are string lengths
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">class EditDistance {
+public:
+    // Standard edit distance with all three operations
+    int editDistance(const string&amp; str1, const string&amp; str2) {
+        int m = str1.length();
+        int n = str2.length();
+        
+        // Create DP table
+        vector&lt;vector&lt;int&gt;&gt; dp(m + 1, vector&lt;int&gt;(n + 1));
+        
+        // Initialize base cases
+        for (int i = 0; i &lt;= m; i++) {
+            dp[i][0] = i;  // Delete all characters from str1
+        }
+        for (int j = 0; j &lt;= n; j++) {
+            dp[0][j] = j;  // Insert all characters of str2
+        }
+        
+        // Fill the DP table
+        for (int i = 1; i &lt;= m; i++) {
+            for (int j = 1; j &lt;= n; j++) {
+                if (str1[i - 1] == str2[j - 1]) {
+                    dp[i][j] = dp[i - 1][j - 1];  // No operation needed
+                } else {
+                    dp[i][j] = 1 + min({
+                        dp[i - 1][j],      // Delete from str1
+                        dp[i][j - 1],      // Insert into str1
+                        dp[i - 1][j - 1]   // Substitute
+                    });
+                }
+            }
+        }
+        
+        return dp[m][n];
+    }
+    
+    // Edit distance with operation tracking
+    pair&lt;int, vector&lt;string&gt;&gt; editDistanceWithOps(const string&amp; str1, const string&amp; str2) {
+        int m = str1.length();
+        int n = str2.length();
+        
+        vector&lt;vector&lt;int&gt;&gt; dp(m + 1, vector&lt;int&gt;(n + 1));
+        
+        // Initialize base cases
+        for (int i = 0; i &lt;= m; i++) dp[i][0] = i;
+        for (int j = 0; j &lt;= n; j++) dp[0][j] = j;
+        
+        // Fill DP table
+        for (int i = 1; i &lt;= m; i++) {
+            for (int j = 1; j &lt;= n; j++) {
+                if (str1[i - 1] == str2[j - 1]) {
+                    dp[i][j] = dp[i - 1][j - 1];
+                } else {
+                    dp[i][j] = 1 + min({dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]});
+                }
+            }
+        }
+        
+        // Backtrack to find operations
+        vector&lt;string&gt; operations;
+        int i = m, j = n;
+        
+        while (i &gt; 0 || j &gt; 0) {
+            if (i &gt; 0 &amp;&amp; j &gt; 0 &amp;&amp; str1[i - 1] == str2[j - 1]) {
+                i--; j--;  // No operation
+            } else if (i &gt; 0 &amp;&amp; j &gt; 0 &amp;&amp; dp[i][j] == dp[i - 1][j - 1] + 1) {
+                operations.push_back("Substitute '" + string(1, str1[i - 1]) + 
+                                   "' with '" + string(1, str2[j - 1]) + "' at position " + to_string(i - 1));
+                i--; j--;
+            } else if (i &gt; 0 &amp;&amp; dp[i][j] == dp[i - 1][j] + 1) {
+                operations.push_back("Delete '" + string(1, str1[i - 1]) + "' at position " + to_string(i - 1));
+                i--;
+            } else if (j &gt; 0 &amp;&amp; dp[i][j] == dp[i][j - 1] + 1) {
+                operations.push_back("Insert '" + string(1, str2[j - 1]) + "' at position " + to_string(i));
+                j--;
+            }
+        }
+        
+        reverse(operations.begin(), operations.end());
+        return {dp[m][n], operations};
+    }
+    
+    // Space-optimized version (only distance, not operations)
+    int editDistanceOptimized(const string&amp; str1, const string&amp; str2) {
+        int m = str1.length();
+        int n = str2.length();
+        
+        // Use only two rows
+        vector&lt;int&gt; prev(n + 1);
+        vector&lt;int&gt; curr(n + 1);
+        
+        // Initialize first row
+        for (int j = 0; j &lt;= n; j++) {
+            prev[j] = j;
+        }
+        
+        for (int i = 1; i &lt;= m; i++) {
+            curr[0] = i;  // Initialize first column
+            
+            for (int j = 1; j &lt;= n; j++) {
+                if (str1[i - 1] == str2[j - 1]) {
+                    curr[j] = prev[j - 1];
+                } else {
+                    curr[j] = 1 + min({prev[j], curr[j - 1], prev[j - 1]});
+                }
+            }
+            
+            prev = curr;
+        }
+        
+        return curr[n];
+    }
+    
+    // Edit distance with custom costs
+    int editDistanceWeighted(const string&amp; str1, const string&amp; str2, 
+                           int insertCost, int deleteCost, int substituteCost) {
+        int m = str1.length();
+        int n = str2.length();
+        
+        vector&lt;vector&lt;int&gt;&gt; dp(m + 1, vector&lt;int&gt;(n + 1));
+        
+        // Initialize with custom costs
+        for (int i = 0; i &lt;= m; i++) {
+            dp[i][0] = i * deleteCost;
+        }
+        for (int j = 0; j &lt;= n; j++) {
+            dp[0][j] = j * insertCost;
+        }
+        
+        for (int i = 1; i &lt;= m; i++) {
+            for (int j = 1; j &lt;= n; j++) {
+                if (str1[i - 1] == str2[j - 1]) {
+                    dp[i][j] = dp[i - 1][j - 1];
+                } else {
+                    dp[i][j] = min({
+                        dp[i - 1][j] + deleteCost,
+                        dp[i][j - 1] + insertCost,
+                        dp[i - 1][j - 1] + substituteCost
+                    });
+                }
+            }
+        }
+        
+        return dp[m][n];
+    }
+    
+    // Longest Common Subsequence using edit distance
+    int lcsUsingEditDistance(const string&amp; str1, const string&amp; str2) {
+        int editDist = editDistance(str1, str2);
+        int m = str1.length();
+        int n = str2.length();
+        
+        // LCS length = (m + n - editDistance) / 2
+        return (m + n - editDist) / 2;
+    }
+    
+    // Check if strings are one edit away
+    bool oneEditAway(const string&amp; str1, const string&amp; str2) {
+        int m = str1.length();
+        int n = str2.length();
+        
+        // If length difference is more than 1, not possible
+        if (abs(m - n) &gt; 1) return false;
+        
+        // Ensure str1 is shorter or equal
+        if (m &gt; n) return oneEditAway(str2, str1);
+        
+        bool foundDifference = false;
+        int i = 0, j = 0;
+        
+        while (i &lt; m &amp;&amp; j &lt; n) {
+            if (str1[i] != str2[j]) {
+                if (foundDifference) return false;
+                foundDifference = true;
+                
+                if (m == n) {
+                    i++;  // Substitution
+                }
+                // For insertion, only increment j
+            } else {
+                i++;
+            }
+            j++;
+        }
+        
+        return true;
+    }
+    
+    // Edit distance for multiple strings (center star approximation)
+    int multipleStringEditDistance(vector&lt;string&gt;&amp; strings) {
+        if (strings.empty()) return 0;
+        if (strings.size() == 1) return 0;
+        
+        int n = strings.size();
+        int minTotalDistance = INT_MAX;
+        
+        // Try each string as center
+        for (int center = 0; center &lt; n; center++) {
+            int totalDistance = 0;
+            
+            for (int i = 0; i &lt; n; i++) {
+                if (i != center) {
+                    totalDistance += editDistance(strings[center], strings[i]);
+                }
+            }
+            
+            minTotalDistance = min(minTotalDistance, totalDistance);
+        }
+        
+        return minTotalDistance;
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+    
+    <div class="definition-box">
+        <strong>Time Complexity:</strong> O(m × n)<br>
+        Fill DP table: O(m × n), Backtracking: O(m + n)<br><br>
+        <strong>Space Complexity:</strong><br>
+        Standard DP: O(m × n)<br>
+        Space-optimized: O(min(m, n)) - using two rows
+    </div>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Spell Checkers:</strong> Finding the closest correctly spelled words by calculating edit distance to dictionary entries.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Bioinformatics:</strong> DNA and protein sequence alignment to measure evolutionary distance between species.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Version Control:</strong> Git and other VCS systems use edit distance variants to compute file differences and merge conflicts.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Three operations</strong> - insertion, deletion, substitution<br>
+        ✅ <strong>Symmetric distance</strong> - editDistance(A,B) = editDistance(B,A)<br>
+        ✅ <strong>Space optimization possible</strong> - reduce to O(min(m,n))<br>
+        ✅ <strong>Backtracking for operations</strong> - trace actual edit sequence<br>
+        ✅ <strong>Many variations</strong> - weighted costs, restricted operations, multiple strings
+    </p>
+</body>
+</html>

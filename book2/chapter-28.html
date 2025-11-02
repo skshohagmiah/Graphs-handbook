@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 28 - Rabin-Karp Algorithm</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 28</div>
+    <div class="chapter-title">Rabin-Karp Algorithm</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        The <strong>Rabin-Karp Algorithm</strong> uses rolling hash technique to find pattern occurrences in text efficiently. It computes hash values for the pattern and text substrings, comparing hashes first before character-by-character verification. It's particularly effective for multiple pattern searching and has applications in plagiarism detection.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Text string T of length n and pattern string P of length m<br>
+        <strong>Output:</strong> All starting positions where pattern occurs in text<br>
+        <strong>Key Properties:</strong> Rolling hash, average O(n+m), good for multiple patterns
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Rabin-Karp Algorithm Steps:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Choose base (usually prime) and modulus for hash function<br>
+        <strong>2.</strong> Compute hash value of pattern: hash_p<br>
+        <strong>3.</strong> Compute hash value of first window in text: hash_t<br>
+        <strong>4.</strong> For each position i in text:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If hash_t == hash_p: verify character by character<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If match confirmed: record position i<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Compute hash for next window using rolling hash formula<br>
+        <strong>5.</strong> Rolling hash: hash(s[i+1...i+m]) = (hash(s[i...i+m-1]) - s[i]*base^(m-1))*base + s[i+m]
+    </p>
+    
+    <p class="academic-text">
+        <strong>Hash Function:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>Polynomial Hash:</strong> hash(s) = (s[0]*base^(m-1) + s[1]*base^(m-2) + ... + s[m-1]*base^0) mod prime<br>
+        <strong>Rolling Property:</strong> Compute next hash in O(1) time from previous hash
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">class RabinKarp {
+private:
+    static const int BASE = 256;  // Number of characters in alphabet
+    static const int MOD = 1000000007;  // Large prime for modulus
+    
+public:
+    // Basic Rabin-Karp search
+    vector&lt;int&gt; rabinKarpSearch(const string&amp; text, const string&amp; pattern) {
+        vector&lt;int&gt; result;
+        int n = text.length();
+        int m = pattern.length();
+        
+        if (m &gt; n) return result;
+        
+        // Calculate hash of pattern and first window
+        long long patternHash = 0;
+        long long textHash = 0;
+        long long h = 1;  // BASE^(m-1) % MOD
+        
+        // Calculate h = BASE^(m-1) % MOD
+        for (int i = 0; i &lt; m - 1; i++) {
+            h = (h * BASE) % MOD;
+        }
+        
+        // Calculate hash of pattern and first window
+        for (int i = 0; i &lt; m; i++) {
+            patternHash = (BASE * patternHash + pattern[i]) % MOD;
+            textHash = (BASE * textHash + text[i]) % MOD;
+        }
+        
+        // Slide pattern over text
+        for (int i = 0; i &lt;= n - m; i++) {
+            // Check if hash values match
+            if (patternHash == textHash) {
+                // Verify character by character
+                if (verifyMatch(text, pattern, i)) {
+                    result.push_back(i);
+                }
+            }
+            
+            // Calculate hash for next window
+            if (i &lt; n - m) {
+                textHash = (BASE * (textHash - text[i] * h) + text[i + m]) % MOD;
+                
+                // Handle negative hash
+                if (textHash &lt; 0) {
+                    textHash += MOD;
+                }
+            }
+        }
+        
+        return result;
+    }
+    
+    // Verify character-by-character match
+    bool verifyMatch(const string&amp; text, const string&amp; pattern, int start) {
+        for (int i = 0; i &lt; pattern.length(); i++) {
+            if (text[start + i] != pattern[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+        <strong>Spurious Hits:</strong> Hash match doesn't guarantee string match<br>
+        <strong>Verification Step:</strong> Always verify character-by-character after hash match<br>
+        <strong>Good Hash Function:</strong> Choose large prime modulus to minimize collisions
+    </p>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Plagiarism Detection:</strong> Finding similar text segments across multiple documents by comparing hash signatures.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Data Deduplication:</strong> Identifying duplicate content in storage systems and backup applications.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Bioinformatics:</strong> Searching for DNA sequence patterns and finding similar genetic sequences across genomes.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Rolling hash technique</strong> - compute next hash in O(1) time<br>
+        ✅ <strong>Good average performance</strong> - O(n+m) when hash collisions are rare<br>
+        ✅ <strong>Multiple pattern search</strong> - efficient for searching many patterns<br>
+        ✅ <strong>Hash collision awareness</strong> - always verify matches after hash comparison<br>
+        ✅ <strong>Versatile applications</strong> - text processing, plagiarism detection, bioinformatics
+    </p>
+</body>
+</html>

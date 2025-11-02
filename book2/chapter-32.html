@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 32 - N-Queens Problem</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 32</div>
+    <div class="chapter-title">N-Queens Problem</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        The <strong>N-Queens Problem</strong> is a classic backtracking problem where we place N chess queens on an N×N chessboard such that no two queens attack each other. Queens can attack horizontally, vertically, and diagonally. It demonstrates the power of backtracking for constraint satisfaction problems.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Board size N<br>
+        <strong>Output:</strong> All possible arrangements of N queens or count of solutions<br>
+        <strong>Key Properties:</strong> Constraint satisfaction, backtracking, pruning invalid states
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Backtracking Algorithm Steps:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Start with empty board and first row<br>
+        <strong>2.</strong> For each column in current row:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• Check if placing queen at (row, col) is safe<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If safe: place queen and recursively solve for next row<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If recursive call succeeds: solution found<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If recursive call fails: backtrack (remove queen)<br>
+        <strong>3.</strong> Safety check: no queen in same column, diagonal, or anti-diagonal<br>
+        <strong>4.</strong> Base case: if all N queens placed successfully, solution found
+    </p>
+    
+    <p class="academic-text">
+        <strong>Optimization Techniques:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>Constraint Arrays:</strong> Track occupied columns and diagonals for O(1) conflict checking<br>
+        <strong>Early Pruning:</strong> Eliminate branches that cannot lead to valid solutions<br>
+        <strong>Symmetry Breaking:</strong> Reduce search space by exploiting board symmetries
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">vector&lt;vector&lt;string&gt;&gt; solveNQueens(int n) {
+    vector&lt;vector&lt;string&gt;&gt; solutions;
+    vector&lt;string&gt; board(n, string(n, '.'));
+    
+    backtrack(board, 0, solutions);
+    return solutions;
+}
+
+void backtrack(vector&lt;string&gt;&amp; board, int row, vector&lt;vector&lt;string&gt;&gt;&amp; solutions) {
+    int n = board.size();
+    
+    // Base case: all queens placed
+    if (row == n) {
+        solutions.push_back(board);
+        return;
+    }
+    
+    // Try placing queen in each column of current row
+    for (int col = 0; col &lt; n; col++) {
+        if (isSafe(board, row, col)) {
+            board[row][col] = 'Q';           // Place queen
+            backtrack(board, row + 1, solutions);
+            board[row][col] = '.';           // Backtrack
+        }
+    }
+}
+
+bool isSafe(vector&lt;string&gt;&amp; board, int row, int col) {
+    int n = board.size();
+    
+    // Check column
+    for (int i = 0; i &lt; row; i++) {
+        if (board[i][col] == 'Q') return false;
+    }
+    
+    // Check diagonal (top-left to bottom-right)
+    for (int i = row - 1, j = col - 1; i &gt;= 0 &amp;&amp; j &gt;= 0; i--, j--) {
+        if (board[i][j] == 'Q') return false;
+    }
+    
+    // Check diagonal (top-right to bottom-left)
+    for (int i = row - 1, j = col + 1; i &gt;= 0 &amp;&amp; j &lt; n; i--, j++) {
+        if (board[i][j] == 'Q') return false;
+    }
+    
+    return true;
+}
+        With optimizations: significantly better in practice<br><br>
+        <strong>Space Complexity:</strong> O(N)<br>
+        Recursion stack: O(N), Constraint arrays: O(N)
+    </div>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Constraint Satisfaction:</strong> Template for solving CSP problems like Sudoku, graph coloring, and scheduling.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Game AI:</strong> Backtracking techniques used in chess engines and other game-playing algorithms.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Resource Allocation:</strong> Scheduling problems where resources must be allocated without conflicts.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Classic backtracking problem</strong> - demonstrates systematic search with pruning<br>
+        ✅ <strong>Constraint satisfaction</strong> - efficient conflict detection using arrays<br>
+        ✅ <strong>Exponential complexity</strong> - but pruning makes it practical for reasonable N<br>
+        ✅ <strong>Multiple solution approaches</strong> - recursive, iterative, optimized variants<br>
+        ✅ <strong>Template for CSP</strong> - pattern applies to many constraint satisfaction problems
+    </p>
+</body>
+</html>

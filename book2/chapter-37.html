@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 37 - LRU Cache</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 37</div>
+    <div class="chapter-title">LRU Cache</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        <strong>LRU Cache</strong> maintains a fixed-size cache that evicts the least recently used item when full. Requires O(1) get and put operations.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Operations:</strong> get(key), put(key, value)<br>
+        <strong>Design:</strong> HashMap + Doubly Linked List<br>
+        <strong>Capacity:</strong> Fixed size with LRU eviction
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>1.</strong> Use HashMap for O(1) key lookup<br>
+        <strong>2.</strong> Use Doubly Linked List for O(1) insertion/deletion<br>
+        <strong>3.</strong> Move accessed items to front (most recent)<br>
+        <strong>4.</strong> Remove from tail when capacity exceeded
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">class LRUCache {
+    unordered_map&lt;int, list&lt;pair&lt;int,int&gt;&gt;::iterator&gt; cache;
+    list&lt;pair&lt;int,int&gt;&gt; lru_list;
+    int capacity;
+    
+public:
+    LRUCache(int cap) : capacity(cap) {}
+    
+    int get(int key) {
+        if (cache.find(key) == cache.end()) return -1;
+        
+        auto it = cache[key];
+        int value = it-&gt;second;
+        lru_list.erase(it);
+        lru_list.push_front({key, value});
+        cache[key] = lru_list.begin();
+        return value;
+    }
+    
+    void put(int key, int value) {
+        if (cache.find(key) != cache.end()) {
+            lru_list.erase(cache[key]);
+        } else if (cache.size() == capacity) {
+            auto last = lru_list.back();
+            cache.erase(last.first);
+            lru_list.pop_back();
+        }
+        
+        lru_list.push_front({key, value});
+        cache[key] = lru_list.begin();
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+    
+    <div class="definition-box">
+        <strong>Time Complexity:</strong> O(1) for both get and put operations<br>
+        <strong>Space Complexity:</strong> O(capacity) for storing cache entries
+    </div>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>HashMap + List</strong> combination enables O(1) operations<br>
+        ✅ <strong>Used in operating systems</strong> and database buffer management<br>
+        ✅ <strong>Critical for system design</strong> interviews<br>
+        ✅ <strong>LRU eviction policy</strong> removes least recently used items
+    </p>
+</body>
+</html>

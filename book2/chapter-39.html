@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 39 - Floyd's Cycle Detection</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 39</div>
+    <div class="chapter-title">Floyd's Cycle Detection</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        <strong>Floyd's Cycle Detection Algorithm</strong> (also known as the "Tortoise and Hare" algorithm) detects cycles in sequences and linked lists using two pointers moving at different speeds. It's a space-efficient algorithm that solves cycle detection in O(1) space, making it essential for linked list problems and sequence analysis.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Linked list or sequence with potential cycle<br>
+        <strong>Output:</strong> Cycle detection and cycle start position<br>
+        <strong>Key Properties:</strong> Two-pointer technique, O(1) space, detects cycle start
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Cycle Detection Steps:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Initialize two pointers: slow (tortoise) and fast (hare)<br>
+        <strong>2.</strong> Move slow pointer one step at a time<br>
+        <strong>3.</strong> Move fast pointer two steps at a time<br>
+        <strong>4.</strong> If fast pointer reaches null: no cycle exists<br>
+        <strong>5.</strong> If slow == fast: cycle detected<br>
+        <strong>Key Insight:</strong> In a cycle, fast pointer will eventually "lap" the slow pointer
+    </p>
+    
+    <p class="academic-text">
+        <strong>Finding Cycle Start:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> After detecting cycle, reset one pointer to head<br>
+        <strong>2.</strong> Move both pointers one step at a time<br>
+        <strong>3.</strong> When they meet: that's the cycle start<br>
+        <strong>Mathematical Proof:</strong> Distance from head to cycle start equals distance from meeting point to cycle start
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode(int x) : val(x), next(nullptr) {}
+};
+
+// Cycle detection
+bool hasCycle(ListNode* head) {
+    ListNode* slow = head;
+    ListNode* fast = head;
+    
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+        if (slow == fast) return true;
+    }
+    return false;
+}
+
+// Find cycle start
+ListNode* detectCycle(ListNode* head) {
+    ListNode* slow = head;
+    ListNode* fast = head;
+    
+    // Phase 1: Detect cycle
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+        if (slow == fast) break;
+    }
+    
+    if (!fast || !fast->next) return nullptr;
+    
+    // Phase 2: Find start
+    slow = head;
+    while (slow != fast) {
+        slow = slow->next;
+        fast = fast->next;
+    }
+    return slow;
+}</div>
+
+    <div class="section-title">Complexity Analysis</div>
+    
+    <div class="definition-box">
+        <strong>Time Complexity:</strong> O(n)<br>
+        Both pointers traverse the list at most twice<br>
+        Fast pointer moves at most 2n steps, slow pointer at most n steps<br><br>
+        <strong>Space Complexity:</strong> O(1)<br>
+        Only uses two pointer variables, no additional data structures
+    </div>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Memory Management:</strong> Detecting circular references in garbage collection and memory leak detection.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Network Protocols:</strong> Detecting routing loops in network protocols and distributed systems.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Data Structure Validation:</strong> Ensuring data structure integrity and detecting corruption in linked structures.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Two-pointer technique</strong> - slow and fast pointers with different speeds<br>
+        ✅ <strong>O(1) space complexity</strong> - no additional data structures needed<br>
+        ✅ <strong>Mathematical foundation</strong> - based on modular arithmetic properties<br>
+        ✅ <strong>Versatile algorithm</strong> - works for linked lists, arrays, and functional iteration<br>
+        ✅ <strong>Cycle start detection</strong> - can find exactly where cycle begins
+    </p>
+</body>
+</html>

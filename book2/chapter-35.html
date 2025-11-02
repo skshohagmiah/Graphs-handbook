@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 35 - Subset Generation</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 35</div>
+    <div class="chapter-title">Subset Generation</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        <strong>Subset Generation</strong> involves generating all possible subsets (power set) of a given set. This fundamental combinatorial problem has applications in optimization, machine learning feature selection, and combinatorial search. Multiple approaches exist, from recursive backtracking to bit manipulation techniques.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Set of n elements<br>
+        <strong>Output:</strong> All 2^n possible subsets including empty set<br>
+        <strong>Key Properties:</strong> Exponential output, multiple generation methods, lexicographic ordering
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Bit Manipulation Approach:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> For each number i from 0 to 2^n - 1:<br>
+        <strong>2.</strong> Create empty subset<br>
+        <strong>3.</strong> For each bit position j from 0 to n-1:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If bit j is set in i: include element j in subset<br>
+        <strong>4.</strong> Add subset to result<br>
+        <strong>Key Insight:</strong> Each number represents a unique subset via its binary representation
+    </p>
+    
+    <p class="academic-text">
+        <strong>Recursive Backtracking:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> For each element: make two recursive calls<br>
+        <strong>2.</strong> Include current element in subset and recurse<br>
+        <strong>3.</strong> Exclude current element from subset and recurse<br>
+        <strong>4.</strong> Base case: when all elements processed, add subset to result
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">// Bit manipulation approach
+vector&lt;vector&lt;int&gt;&gt; generateSubsets(vector&lt;int&gt;&amp; nums) {
+    vector&lt;vector&lt;int&gt;&gt; result;
+    int n = nums.size();
+    int totalSubsets = 1 &lt;&lt; n;  // 2^n subsets
+    
+    // Generate all possible bit masks
+    for (int mask = 0; mask &lt; totalSubsets; mask++) {
+        vector&lt;int&gt; subset;
+        
+        // Check each bit position
+        for (int i = 0; i &lt; n; i++) {
+            if (mask & (1 &lt;&lt; i)) {  // If i-th bit is set
+                subset.push_back(nums[i]);
+            }
+        }
+        
+        result.push_back(subset);
+    }
+    
+    return result;
+}
+
+// Recursive backtracking approach
+void backtrack(vector&lt;int&gt;&amp; nums, int start, vector&lt;int&gt;&amp; current, 
+               vector&lt;vector&lt;int&gt;&gt;&amp; result) {
+    result.push_back(current);  // Add current subset
+    
+    for (int i = start; i &lt; nums.size(); i++) {
+        current.push_back(nums[i]);     // Include element
+        backtrack(nums, i + 1, current, result);
+        current.pop_back();             // Backtrack
+    }
+}</div>
+
+    <div class="section-title">Complexity Analysis</div>
+            }
+        }
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+    
+    <div class="definition-box">
+        <strong>Time Complexity:</strong> O(n × 2^n)<br>
+        Generate 2^n subsets, each taking O(n) time to construct<br><br>
+        <strong>Space Complexity:</strong> O(n × 2^n)<br>
+        Store all 2^n subsets, each of average size n/2<br>
+        Recursion stack: O(n) for backtracking approaches
+    </div>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Feature Selection:</strong> Machine learning algorithms that evaluate all possible feature combinations for optimal model performance.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Combinatorial Optimization:</strong> Knapsack variants, set cover problems, and other optimization problems requiring exhaustive search.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Game Theory:</strong> Analyzing all possible coalitions in cooperative games and strategic decision making.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Multiple generation methods</strong> - bit manipulation, recursion, iteration<br>
+        ✅ <strong>Exponential complexity</strong> - 2^n subsets for n elements<br>
+        ✅ <strong>Bit manipulation elegant</strong> - each number represents unique subset<br>
+        ✅ <strong>Many variations possible</strong> - size constraints, sum constraints, duplicates<br>
+        ✅ <strong>Foundation for combinatorics</strong> - basis for many combinatorial algorithms
+    </p>
+</body>
+</html>

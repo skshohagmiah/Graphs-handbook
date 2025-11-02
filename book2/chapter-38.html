@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 38 - Fast Exponentiation</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 38</div>
+    <div class="chapter-title">Fast Exponentiation</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        <strong>Fast Exponentiation</strong> (also known as Binary Exponentiation or Exponentiation by Squaring) efficiently computes a^n in O(log n) time instead of the naive O(n) approach. It's fundamental in cryptography, number theory, and competitive programming for computing large powers and modular arithmetic.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Base a and exponent n<br>
+        <strong>Output:</strong> a^n computed efficiently<br>
+        <strong>Key Properties:</strong> Logarithmic time complexity, works with modular arithmetic, recursive/iterative approaches
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Binary Exponentiation Steps:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> If n = 0: return 1 (base case)<br>
+        <strong>2.</strong> If n is even: return (a^(n/2))^2<br>
+        <strong>3.</strong> If n is odd: return a × (a^(n-1))<br>
+        <strong>4.</strong> Use recursion or iteration with bit manipulation<br>
+        <strong>Key Insight:</strong> Reduce problem size by half at each step using a^(2k) = (a^k)^2
+    </p>
+    
+    <p class="academic-text">
+        <strong>Iterative Approach (Bit-by-Bit):</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Initialize result = 1, base = a<br>
+        <strong>2.</strong> While n > 0:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If n is odd: result = result × base<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• base = base × base (square the base)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• n = n / 2 (right shift)<br>
+        <strong>3.</strong> Return result
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">class FastExponentiation {
+public:
+    // Recursive approach
+    long long powerRecursive(long long base, long long exp) {
+        if (exp == 0) return 1;
+        
+        if (exp % 2 == 0) {
+            long long half = powerRecursive(base, exp / 2);
+            return half * half;
+        } else {
+            return base * powerRecursive(base, exp - 1);
+        }
+    }
+    
+    // Iterative approach (more efficient)
+    long long powerIterative(long long base, long long exp) {
+        long long result = 1;
+        
+        while (exp > 0) {
+            if (exp % 2 == 1) {  // If exp is odd
+                result *= base;
+            }
+            base *= base;  // Square the base
+            exp /= 2;      // Halve the exponent
+        }
+        
+        return result;
+    }
+    
+    // Modular exponentiation (prevents overflow)
+    long long modPower(long long base, long long exp, long long mod) {
+        long long result = 1;
+        base %= mod;  // Handle case where base >= mod
+        
+        while (exp > 0) {
+            if (exp % 2 == 1) {
+                result = (result * base) % mod;
+            }
+            base = (base * base) % mod;
+            exp /= 2;
+        }
+        
+        return result;
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+        <strong>Space Complexity:</strong><br>
+        Iterative: O(1) - constant space<br>
+        Recursive: O(log n) - recursion stack depth
+    </div>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Cryptography:</strong> RSA encryption/decryption relies heavily on modular exponentiation for large prime numbers.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Number Theory:</strong> Computing modular multiplicative inverses, primality testing, and solving discrete logarithm problems.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Competitive Programming:</strong> Fast computation of large powers, Fibonacci numbers, and matrix operations.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Logarithmic time complexity</strong> - reduces O(n) to O(log n)<br>
+        ✅ <strong>Modular arithmetic support</strong> - prevents overflow in large computations<br>
+        ✅ <strong>Recursive and iterative versions</strong> - iterative preferred for efficiency<br>
+        ✅ <strong>Foundation for cryptography</strong> - essential for RSA and other algorithms<br>
+        ✅ <strong>Matrix exponentiation</strong> - enables fast computation of recurrence relations
+    </p>
+</body>
+</html>

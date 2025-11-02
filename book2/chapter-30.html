@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 30 - Activity Selection Problem</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 30</div>
+    <div class="chapter-title">Activity Selection Problem</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        The <strong>Activity Selection Problem</strong> is a classic greedy algorithm problem where we select the maximum number of non-overlapping activities from a given set. Each activity has a start and finish time, and we want to maximize the number of activities that can be performed by a single resource.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Set of activities with start and finish times<br>
+        <strong>Output:</strong> Maximum number of non-overlapping activities<br>
+        <strong>Key Properties:</strong> Greedy choice property, optimal substructure, earliest finish time strategy
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Greedy Algorithm Steps:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Sort activities by their finish times in ascending order<br>
+        <strong>2.</strong> Select the first activity (earliest finish time)<br>
+        <strong>3.</strong> For each remaining activity:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• If its start time ≥ finish time of last selected activity:<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Select this activity<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- Update the last finish time<br>
+        <strong>4.</strong> Return the count and list of selected activities
+    </p>
+    
+    <p class="academic-text">
+        <strong>Why Earliest Finish Time?</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>Greedy Choice:</strong> Activity with earliest finish time leaves most room for future activities<br>
+        <strong>Optimal Substructure:</strong> After selecting first activity, problem reduces to subproblem<br>
+        <strong>Proof:</strong> Any optimal solution can be modified to include earliest finishing activity
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">struct Activity {
+    int start, finish;
+    int id;  // Original index
+    
+    Activity(int s, int f, int i) : start(s), finish(f), id(i) {}
+};
+
+class ActivitySelection {
+public:
+    // Basic activity selection (greedy approach)
+    vector&lt;int&gt; selectActivities(vector&lt;Activity&gt;&amp; activities) {
+        // Sort by finish time
+        sort(activities.begin(), activities.end(), 
+             [](const Activity&amp; a, const Activity&amp; b) {
+                 return a.finish &lt; b.finish;
+             });
+        
+        vector&lt;int&gt; selected;
+        if (activities.empty()) return selected;
+        
+        // Select first activity
+        selected.push_back(activities[0].id);
+        int lastFinish = activities[0].finish;
+        
+        // Select remaining activities
+        for (int i = 1; i &lt; activities.size(); i++) {
+            if (activities[i].start &gt;= lastFinish) {
+                selected.push_back(activities[i].id);
+                lastFinish = activities[i].finish;
+            }
+        }
+        
+        return selected;
+    }
+    
+    // Activity selection with weights (maximum weight, not count)
+    int maxWeightActivitySelection(vector&lt;Activity&gt;&amp; activities, vector&lt;int&gt;&amp; weights) {
+        int n = activities.size();
+        
+        // Create combined structure for sorting
+        vector&lt;pair&lt;Activity, int&gt;&gt; activityWeights;
+        for (int i = 0; i &lt; n; i++) {
+            activityWeights.push_back({activities[i], weights[i]});
+        }
+        
+        // Sort by finish time
+        sort(activityWeights.begin(), activityWeights.end(),
+             [](const pair&lt;Activity, int&gt;&amp; a, const pair&lt;Activity, int&gt;&amp; b) {
+                 return a.first.finish &lt; b.first.finish;
+             });
+        
+        // DP approach for weighted version
+        vector&lt;int&gt; dp(n, 0);
+        dp[0] = activityWeights[0].second;
+        
+        for (int i = 1; i &lt; n; i++) {
+            // Include current activity
+            int includeWeight = activityWeights[i].second;
+            
+            // Find latest non-overlapping activity
+            int latest = -1;
+            for (int j = i - 1; j &gt;= 0; j--) {
+                if (activityWeights[j].first.finish &lt;= activityWeights[i].first.start) {
+                    latest = j;
+                    break;
+                }
+            }
+            
+            if (latest != -1) {
+                includeWeight += dp[latest];
+            }
+            
+            // Take maximum of including or excluding current activity
+            dp[i] = max(dp[i - 1], includeWeight);
+        }
+        
+        return dp[n - 1];
+    }
+    
+    // Activity selection with multiple resources
+    vector&lt;vector&lt;int&gt;&gt; selectActivitiesMultipleResources(vector&lt;Activity&gt;&amp; activities, int numResources) {
+        // Sort by finish time
+        sort(activities.begin(), activities.end(),
+             [](const Activity&amp; a, const Activity&amp; b) {
+                 return a.finish &lt; b.finish;
+             });
+        
+        vector&lt;vector&lt;int&gt;&gt; resourceSchedules(numResources);
+        vector&lt;int&gt; resourceLastFinish(numResources, 0);
+        
+        for (const Activity&amp; activity : activities) {
+            // Find resource that finishes earliest and can accommodate this activity
+            int bestResource = -1;
+            int earliestFinish = INT_MAX;
+            
+            for (int r = 0; r &lt; numResources; r++) {
+                if (resourceLastFinish[r] &lt;= activity.start &amp;&amp; resourceLastFinish[r] &lt; earliestFinish) {
+                    earliestFinish = resourceLastFinish[r];
+                    bestResource = r;
+                }
+            }
+            
+            if (bestResource != -1) {
+                resourceSchedules[bestResource].push_back(activity.id);
+                resourceLastFinish[bestResource] = activity.finish;
+            }
+        }
+        
+        return resourceSchedules;
+    }
+    
+    // Interval scheduling with deadlines
+    vector&lt;int&gt; scheduleWithDeadlines(vector&lt;Activity&gt;&amp; activities, vector&lt;int&gt;&amp; deadlines) {
+        int n = activities.size();
+        
+        // Create combined structure
+        vector&lt;tuple&lt;Activity, int, int&gt;&gt; activityData;  // {activity, deadline, original_index}
+        for (int i = 0; i &lt; n; i++) {
+            activityData.push_back({activities[i], deadlines[i], i});
+        }
+        
+        // Sort by deadline
+        sort(activityData.begin(), activityData.end(),
+             [](const auto&amp; a, const auto&amp; b) {
+                 return get&lt;1&gt;(a) &lt; get&lt;1&gt;(b);
+             });
+        
+        vector&lt;int&gt; selected;
+        int currentTime = 0;
+        
+        for (const auto&amp; item : activityData) {
+            const Activity&amp; activity = get&lt;0&gt;(item);
+            int deadline = get&lt;1&gt;(item);
+            int originalIndex = get&lt;2&gt;(item);
+            
+            if (currentTime + (activity.finish - activity.start) &lt;= deadline) {
+                selected.push_back(originalIndex);
+                currentTime += (activity.finish - activity.start);
+            }
+        }
+        
+        return selected;
+    }
+    
+    // Find minimum number of resources needed
+    int minimumResourcesNeeded(vector&lt;Activity&gt;&amp; activities) {
+        if (activities.empty()) return 0;
+        
+        // Create events: start = +1, finish = -1
+        vector&lt;pair&lt;int, int&gt;&gt; events;
+        
+        for (const Activity&amp; activity : activities) {
+            events.push_back({activity.start, 1});    // Start event
+            events.push_back({activity.finish, -1});  // Finish event
+        }
+        
+        // Sort events by time, finish events before start events at same time
+        sort(events.begin(), events.end(),
+             [](const pair&lt;int, int&gt;&amp; a, const pair&lt;int, int&gt;&amp; b) {
+                 if (a.first == b.first) {
+                     return a.second &lt; b.second;  // Finish before start
+                 }
+                 return a.first &lt; b.first;
+             });
+        
+        int currentResources = 0;
+        int maxResources = 0;
+        
+        for (const auto&amp; event : events) {
+            currentResources += event.second;
+            maxResources = max(maxResources, currentResources);
+        }
+        
+        return maxResources;
+    }
+    
+    // Activity selection with setup times
+    vector&lt;int&gt; selectActivitiesWithSetup(vector&lt;Activity&gt;&amp; activities, vector&lt;int&gt;&amp; setupTimes) {
+        int n = activities.size();
+        
+        // Sort by finish time
+        vector&lt;int&gt; indices(n);
+        iota(indices.begin(), indices.end(), 0);
+        
+        sort(indices.begin(), indices.end(),
+             [&amp;](int a, int b) {
+                 return activities[a].finish &lt; activities[b].finish;
+             });
+        
+        vector&lt;int&gt; selected;
+        int lastFinish = 0;
+        
+        for (int idx : indices) {
+            if (lastFinish + setupTimes[idx] &lt;= activities[idx].start) {
+                selected.push_back(idx);
+                lastFinish = activities[idx].finish;
+            }
+        }
+        
+        return selected;
+    }
+    
+    // Print schedule
+    void printSchedule(const vector&lt;Activity&gt;&amp; activities, const vector&lt;int&gt;&amp; selected) {
+        cout &lt;&lt; "Selected Activities:" &lt;&lt; endl;
+        cout &lt;&lt; "ID\tStart\tFinish" &lt;&lt; endl;
+        
+        for (int id : selected) {
+            cout &lt;&lt; id &lt;&lt; "\t" &lt;&lt; activities[id].start &lt;&lt; "\t" &lt;&lt; activities[id].finish &lt;&lt; endl;
+        }
+        
+        cout &lt;&lt; "Total activities selected: " &lt;&lt; selected.size() &lt;&lt; endl;
+    }
+    
+    // Verify solution (check for overlaps)
+    bool verifySolution(const vector&lt;Activity&gt;&amp; activities, const vector&lt;int&gt;&amp; selected) {
+        if (selected.size() &lt;= 1) return true;
+        
+        vector&lt;Activity&gt; selectedActivities;
+        for (int id : selected) {
+            selectedActivities.push_back(activities[id]);
+        }
+        
+        sort(selectedActivities.begin(), selectedActivities.end(),
+             [](const Activity&amp; a, const Activity&amp; b) {
+                 return a.start &lt; b.start;
+             });
+        
+        for (int i = 1; i &lt; selectedActivities.size(); i++) {
+            if (selectedActivities[i].start &lt; selectedActivities[i-1].finish) {
+                return false;  // Overlap detected
+            }
+        }
+        
+        return true;
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+    
+    <div class="definition-box">
+        <strong>Time Complexity:</strong> O(n log n)<br>
+        Sorting activities by finish time: O(n log n)<br>
+        Selecting activities: O(n)<br><br>
+        <strong>Space Complexity:</strong> O(1)<br>
+        Only constant extra space for variables (excluding input storage)
+    </div>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Meeting Room Scheduling:</strong> Optimizing conference room usage by selecting maximum non-overlapping meetings.
+    </p>
+    
+    <p class="academic-text">
+        <strong>CPU Job Scheduling:</strong> Operating system schedulers use similar principles for process scheduling and resource allocation.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Event Planning:</strong> Maximizing venue utilization for events, concerts, and other time-bound activities.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Greedy choice property</strong> - earliest finish time is always optimal<br>
+        ✅ <strong>Optimal substructure</strong> - problem breaks into independent subproblems<br>
+        ✅ <strong>Simple and efficient</strong> - O(n log n) solution with easy implementation<br>
+        ✅ <strong>Many variations</strong> - weighted activities, multiple resources, deadlines<br>
+        ✅ <strong>Foundation for scheduling</strong> - basis for many scheduling algorithms
+    </p>
+</body>
+</html>

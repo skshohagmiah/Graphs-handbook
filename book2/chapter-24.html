@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 24 - Euclidean GCD Algorithm</title>
+</head>
+<body>
+    <div class="chapter-number">Chapter 24</div>
+    <div class="chapter-title">Euclidean GCD Algorithm</div>
+    
+    <div class="section-title">Problem Statement</div>
+    <p class="academic-text">
+        The <strong>Euclidean Algorithm</strong> finds the Greatest Common Divisor (GCD) of two integers efficiently using the principle that gcd(a,b) = gcd(b, a mod b). It's one of the oldest algorithms in mathematics and forms the foundation for many number theory applications including cryptography and modular arithmetic.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Input:</strong> Two positive integers a and b<br>
+        <strong>Output:</strong> Greatest Common Divisor of a and b<br>
+        <strong>Key Properties:</strong> Recursive structure, logarithmic time complexity, basis for extended GCD
+    </p>
+
+    <div class="section-title">Algorithm Steps</div>
+    
+    <p class="academic-text">
+        <strong>Basic Euclidean Algorithm:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> If b = 0, return a (base case)<br>
+        <strong>2.</strong> Otherwise, recursively compute gcd(b, a mod b)<br>
+        <strong>3.</strong> The algorithm terminates when remainder becomes 0<br>
+        <strong>4.</strong> The last non-zero remainder is the GCD
+    </p>
+    
+    <p class="academic-text">
+        <strong>Extended Euclidean Algorithm:</strong>
+    </p>
+    
+    <p class="academic-text" style="margin-left: 20px;">
+        <strong>1.</strong> Find gcd(a, b) and coefficients x, y such that ax + by = gcd(a, b)<br>
+        <strong>2.</strong> Use recursive relation to maintain coefficients<br>
+        <strong>3.</strong> Base case: when b = 0, x = 1, y = 0<br>
+        <strong>4.</strong> Recursive case: update coefficients based on previous values
+    </p>
+
+    <div class="section-title">Algorithm Implementation</div>
+    
+    <div class="code-block">class EuclideanGCD {
+public:
+    // Basic recursive GCD
+    int gcd(int a, int b) {
+        if (b == 0) {
+            return a;
+        }
+        return gcd(b, a % b);
+    }
+    
+    // Iterative GCD (more efficient)
+    int gcdIterative(int a, int b) {
+        while (b != 0) {
+            int temp = b;
+            b = a % b;
+            a = temp;
+        }
+        return a;
+    }
+    
+    // GCD for multiple numbers
+    int gcdMultiple(vector&lt;int&gt;&amp; numbers) {
+        if (numbers.empty()) return 0;
+        
+        int result = numbers[0];
+        for (int i = 1; i &lt; numbers.size(); i++) {
+            result = gcd(result, numbers[i]);
+            if (result == 1) break;  // Early termination
+        }
+        return result;
+    }
+    
+    // Least Common Multiple using GCD
+    long long lcm(int a, int b) {
+        return (static_cast&lt;long long&gt;(a) * b) / gcd(a, b);
+    }
+    
+    // LCM for multiple numbers
+    long long lcmMultiple(vector&lt;int&gt;&amp; numbers) {
+        if (numbers.empty()) return 0;
+        
+        long long result = numbers[0];
+        for (int i = 1; i &lt; numbers.size(); i++) {
+            result = lcm(result, numbers[i]);
+        }
+        return result;
+    }
+    
+    // Extended Euclidean Algorithm
+    struct ExtendedGCDResult {
+        int gcd;
+        int x, y;  // Coefficients such that ax + by = gcd
+    };
+    
+    ExtendedGCDResult extendedGCD(int a, int b) {
+        if (b == 0) {
+            return {a, 1, 0};
+        }
+        
+        ExtendedGCDResult result = extendedGCD(b, a % b);
+        
+        // Update coefficients
+        int newX = result.y;
+        int newY = result.x - (a / b) * result.y;
+        
+        return {result.gcd, newX, newY};
+    }
+    
+    // Modular multiplicative inverse
+    int modularInverse(int a, int m) {
+        ExtendedGCDResult result = extendedGCD(a, m);
+        
+        if (result.gcd != 1) {
+            return -1;  // Inverse doesn't exist
+        }
+        
+        // Make sure result is positive
+        return (result.x % m + m) % m;
+    }
+    
+    // Solve linear Diophantine equation ax + by = c
+    struct DiophantineResult {
+        bool hasSolution;
+        int x0, y0;  // Particular solution
+        int gcd;
+    };
+    
+    DiophantineResult solveDiophantine(int a, int b, int c) {
+        ExtendedGCDResult gcdResult = extendedGCD(a, b);
+        
+        if (c % gcdResult.gcd != 0) {
+            return {false, 0, 0, gcdResult.gcd};
+        }
+        
+        int factor = c / gcdResult.gcd;
+        return {true, gcdResult.x * factor, gcdResult.y * factor, gcdResult.gcd};
+    }
+    
+    // Binary GCD (Stein's algorithm) - avoids division
+    int binaryGCD(int a, int b) {
+        if (a == 0) return b;
+        if (b == 0) return a;
+        
+        // Count common factors of 2
+        int shift = 0;
+        while (((a | b) &amp; 1) == 0) {
+            a &gt;&gt;= 1;
+            b &gt;&gt;= 1;
+            shift++;
+        }
+        
+        // Remove factors of 2 from a
+        while ((a &amp; 1) == 0) {
+            a &gt;&gt;= 1;
+        }
+        
+        do {
+            // Remove factors of 2 from b
+            while ((b &amp; 1) == 0) {
+                b &gt;&gt;= 1;
+            }
+            
+            // Ensure a &lt;= b
+            if (a &gt; b) {
+                swap(a, b);
+            }
+            
+            b = b - a;
+        } while (b != 0);
+        
+        return a &lt;&lt; shift;
+    }
+    
+    // GCD using subtraction (original Euclidean method)
+    int gcdSubtraction(int a, int b) {
+        while (a != b) {
+            if (a &gt; b) {
+                a = a - b;
+            } else {
+                b = b - a;
+            }
+        }
+        return a;
+    }
+    
+    // Check if two numbers are coprime
+    bool areCoprime(int a, int b) {
+        return gcd(a, b) == 1;
+    }
+    
+    // Euler's totient function using GCD
+    int eulerTotient(int n) {
+        int result = n;
+        
+        for (int p = 2; p * p &lt;= n; p++) {
+            if (n % p == 0) {
+                // Remove all factors of p
+                while (n % p == 0) {
+                    n /= p;
+                }
+                // Multiply result by (1 - 1/p)
+                result -= result / p;
+            }
+        }
+        
+        // If n is still greater than 1, it's a prime
+        if (n &gt; 1) {
+            result -= result / n;
+        }
+        
+        return result;
+    }
+};</div>
+
+    <div class="section-title">Complexity Analysis</div>
+    
+    <div class="definition-box">
+        <strong>Time Complexity:</strong> O(log(min(a, b)))<br>
+        Each step reduces the larger number by at least half<br>
+        Worst case: consecutive Fibonacci numbers<br><br>
+        <strong>Space Complexity:</strong><br>
+        Recursive: O(log(min(a, b))) - recursion stack<br>
+        Iterative: O(1) - constant space
+    </div>
+
+    <div class="section-title">Why Logarithmic Time?</div>
+    
+    <p class="academic-text">
+        <strong>Key Insight:</strong> After two steps, the larger number is reduced by at least half<br>
+        <strong>Proof:</strong> If a ≥ b, then a mod b < a/2<br>
+        <strong>Fibonacci Connection:</strong> Worst case occurs with consecutive Fibonacci numbers
+    </p>
+
+    <div class="section-title">Applications</div>
+    
+    <p class="academic-text">
+        <strong>Cryptography:</strong> RSA encryption relies on modular arithmetic and finding modular multiplicative inverses using extended GCD.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Fraction Simplification:</strong> Reducing fractions to lowest terms by dividing numerator and denominator by their GCD.
+    </p>
+    
+    <p class="academic-text">
+        <strong>Computer Graphics:</strong> Bresenham's line algorithm and other rasterization techniques use GCD for pixel-perfect line drawing.
+    </p>
+
+    <div class="section-title">Key Takeaways</div>
+    
+    <p class="academic-text">
+        ✅ <strong>Ancient but efficient</strong> - over 2000 years old, still optimal<br>
+        ✅ <strong>Logarithmic time complexity</strong> - extremely fast even for large numbers<br>
+        ✅ <strong>Extended version crucial</strong> - finds linear combination coefficients<br>
+        ✅ <strong>Foundation for cryptography</strong> - enables modular arithmetic operations<br>
+        ✅ <strong>Multiple implementations</strong> - recursive, iterative, binary variants
+    </p>
+</body>
+</html>

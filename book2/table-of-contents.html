@@ -6,211 +6,108 @@
     <title>Table of Contents - Essential Algorithms Handbook</title>
 </head>
 <body>
-    <div class="academic-content">
-        <h1 class="chapter-title">Table of Contents</h1>
+    <div class="chapter-title" style="text-align: center; margin-bottom: 40px;">Table of Contents</div>
         
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">FRONT MATTER</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Preface</div>
-                <div>How to Use This Book</div>
-                <div>Algorithm Complexity Cheat Sheet</div>
-                <div>C++ Standard Library Quick Reference</div>
-            </div>
+        <style>
+            .toc .part {
+                font-size: 15px;
+                font-weight: bold;
+                color: #1a202c;
+                margin: 20px 0 8px 0;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+            
+            .toc .chapter {
+                font-size: 14px;
+                color: #2d3748;
+                margin: 4px 0 4px 20px;
+                line-height: 1.4;
+            }
+            
+            .toc .chapter:before {
+                content: "• ";
+                color: #4299e1;
+                font-weight: bold;
+                margin-right: 6px;
+            }
+            
+            .toc .chapter a {
+                color: #2d3748;
+                text-decoration: none;
+            }
+            
+            .toc .chapter a:hover {
+                color: #4299e1;
+                text-decoration: underline;
+            }
+        </style>
+        
+        <div class="toc" style="margin-top: 30px;">
+            <div class="part">PART I: SEARCHING ALGORITHMS</div>
+            <div class="chapter"><a href="#ch1">Chapter 1: Binary Search</a></div>
+            <div class="chapter"><a href="#ch2">Chapter 2: Depth-First Search (DFS)</a></div>
+            <div class="chapter"><a href="#ch3">Chapter 3: Breadth-First Search (BFS)</a></div>
+            
+            <div class="part">PART II: SORTING ALGORITHMS</div>
+            <div class="chapter"><a href="#ch4">Chapter 4: Merge Sort</a></div>
+            <div class="chapter"><a href="#ch5">Chapter 5: Quick Sort</a></div>
+            <div class="chapter"><a href="#ch6">Chapter 6: Heap Sort</a></div>
+            <div class="chapter"><a href="#ch7">Chapter 7: Counting Sort</a></div>
+            
+            <div class="part">PART III: TREE ALGORITHMS</div>
+            <div class="chapter"><a href="#ch8">Chapter 8: Binary Search Tree Operations</a></div>
+            <div class="chapter"><a href="#ch9">Chapter 9: AVL Tree</a></div>
+            <div class="chapter"><a href="#ch10">Chapter 10: Trie (Prefix Tree)</a></div>
+            <div class="chapter"><a href="#ch11">Chapter 11: Segment Tree</a></div>
+            
+            <div class="part">PART IV: GRAPH ALGORITHMS</div>
+            <div class="chapter"><a href="#ch12">Chapter 12: Graph BFS (Breadth-First Search)</a></div>
+            <div class="chapter"><a href="#ch13">Chapter 13: Graph DFS (Depth-First Search)</a></div>
+            <div class="chapter"><a href="#ch14">Chapter 14: Dijkstra's Algorithm</a></div>
+            <div class="chapter"><a href="#ch15">Chapter 15: Bellman-Ford Algorithm</a></div>
+            <div class="chapter"><a href="#ch16">Chapter 16: Topological Sort</a></div>
+            <div class="chapter"><a href="#ch17">Chapter 17: Kruskal's Algorithm (MST)</a></div>
+            
+            <div class="part">PART V: DYNAMIC PROGRAMMING</div>
+            <div class="chapter"><a href="#ch18">Chapter 18: Longest Common Subsequence (LCS)</a></div>
+            <div class="chapter"><a href="#ch19">Chapter 19: Longest Increasing Subsequence (LIS)</a></div>
+            <div class="chapter"><a href="#ch20">Chapter 20: 0/1 Knapsack Problem</a></div>
+            <div class="chapter"><a href="#ch21">Chapter 21: Coin Change Problem</a></div>
+            <div class="chapter"><a href="#ch22">Chapter 22: Edit Distance</a></div>
+            <div class="chapter"><a href="#ch23">Chapter 23: Matrix Chain Multiplication</a></div>
+            
+            <div class="part">PART VI: MATHEMATICAL ALGORITHMS</div>
+            <div class="chapter"><a href="#ch24">Chapter 24: Euclidean GCD Algorithm</a></div>
+            <div class="chapter"><a href="#ch25">Chapter 25: Sieve of Eratosthenes</a></div>
+            <div class="chapter"><a href="#ch26">Chapter 26: Kadane's Algorithm</a></div>
+            
+            <div class="part">PART VII: STRING ALGORITHMS</div>
+            <div class="chapter"><a href="#ch27">Chapter 27: KMP Algorithm</a></div>
+            <div class="chapter"><a href="#ch28">Chapter 28: Rabin-Karp Algorithm</a></div>
+            <div class="chapter"><a href="#ch29">Chapter 29: Z Algorithm</a></div>
+            
+            <div class="part">PART VIII: GREEDY ALGORITHMS</div>
+            <div class="chapter"><a href="#ch30">Chapter 30: Activity Selection Problem</a></div>
+            <div class="chapter"><a href="#ch31">Chapter 31: Huffman Coding</a></div>
+            
+            <div class="part">PART IX: BACKTRACKING</div>
+            <div class="chapter"><a href="#ch32">Chapter 32: N-Queens Problem</a></div>
+            <div class="chapter"><a href="#ch33">Chapter 33: Sudoku Solver</a></div>
+            
+            <div class="part">PART X: BIT MANIPULATION</div>
+            <div class="chapter"><a href="#ch34">Chapter 34: Count Set Bits</a></div>
+            <div class="chapter"><a href="#ch35">Chapter 35: Subset Generation</a></div>
+            
+            <div class="part">PART XI: ADVANCED DATA STRUCTURES</div>
+            <div class="chapter"><a href="#ch36">Chapter 36: Union-Find (Disjoint Set Union)</a></div>
+            <div class="chapter"><a href="#ch37">Chapter 37: LRU Cache</a></div>
+            
+            <div class="part">PART XII: ADDITIONAL ESSENTIAL ALGORITHMS</div>
+            <div class="chapter"><a href="#ch38">Chapter 38: Fast Exponentiation</a></div>
+            <div class="chapter"><a href="#ch39">Chapter 39: Floyd's Cycle Detection</a></div>
+            <div class="chapter"><a href="#ch40">Chapter 40: Sliding Window Maximum</a></div>
         </div>
         
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART I: SEARCHING ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 1: Linear Search</div>
-                <div>Chapter 2: Binary Search</div>
-                <div>Chapter 3: Ternary Search</div>
-                <div>Chapter 4: Jump Search</div>
-                <div>Chapter 5: Interpolation Search</div>
-                <div>Chapter 6: Exponential Search</div>
-                <div>Chapter 7: Fibonacci Search</div>
-            </div>
-        </div>
-        
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART II: SORTING ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 8: Bubble Sort</div>
-                <div>Chapter 9: Selection Sort</div>
-                <div>Chapter 10: Insertion Sort</div>
-                <div>Chapter 11: Merge Sort</div>
-                <div>Chapter 12: Quick Sort</div>
-                <div>Chapter 13: Heap Sort</div>
-                <div>Chapter 14: Counting Sort</div>
-                <div>Chapter 15: Radix Sort</div>
-                <div>Chapter 16: Bucket Sort</div>
-                <div>Chapter 17: Shell Sort</div>
-            </div>
-        </div>
-        
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART III: TREE ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 18: Binary Search Tree Operations</div>
-                <div>Chapter 19: AVL Tree</div>
-                <div>Chapter 20: Red-Black Tree</div>
-                <div>Chapter 21: B-Tree Operations</div>
-                <div>Chapter 22: Segment Tree</div>
-                <div>Chapter 23: Fenwick Tree (Binary Indexed Tree)</div>
-                <div>Chapter 24: Trie (Prefix Tree)</div>
-                <div>Chapter 25: Suffix Tree/Array</div>
-            </div>
-        </div>
-        
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART IV: GRAPH ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 26: Breadth-First Search (BFS)</div>
-                <div>Chapter 27: Depth-First Search (DFS)</div>
-                <div>Chapter 28: Dijkstra's Shortest Path</div>
-                <div>Chapter 29: Bellman-Ford Algorithm</div>
-                <div>Chapter 30: Floyd-Warshall Algorithm</div>
-                <div>Chapter 31: Prim's Algorithm (MST)</div>
-                <div>Chapter 32: Kruskal's Algorithm (MST)</div>
-                <div>Chapter 33: Topological Sort</div>
-                <div>Chapter 34: Tarjan's Algorithm (Strongly Connected Components)</div>
-                <div>Chapter 35: Kosaraju's Algorithm (SCC)</div>
-                <div>Chapter 36: Articulation Points and Bridges</div>
-                <div>Chapter 37: A* Search Algorithm</div>
-            </div>
-        </div>
-        
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART V: DYNAMIC PROGRAMMING ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 38: Longest Common Subsequence (LCS)</div>
-                <div>Chapter 39: Longest Increasing Subsequence (LIS)</div>
-                <div>Chapter 40: 0/1 Knapsack Problem</div>
-                <div>Chapter 41: Unbounded Knapsack</div>
-                <div>Chapter 42: Coin Change Problem (Min Coins & Ways)</div>
-                <div>Chapter 43: Matrix Chain Multiplication</div>
-                <div>Chapter 44: Edit Distance (Levenshtein Distance)</div>
-                <div>Chapter 45: Subset Sum Problem</div>
-                <div>Chapter 46: Partition Problem</div>
-                <div>Chapter 47: Rod Cutting Problem</div>
-                <div>Chapter 48: Egg Dropping Problem</div>
-                <div>Chapter 49: Palindrome Partitioning</div>
-            </div>
-        </div>
-        
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART VI: MATHEMATICAL & NUMBER THEORY ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 50: Euclidean Algorithm (GCD/LCM)</div>
-                <div>Chapter 51: Extended Euclidean Algorithm</div>
-                <div>Chapter 52: Sieve of Eratosthenes</div>
-                <div>Chapter 53: Segmented Sieve</div>
-                <div>Chapter 54: Modular Exponentiation (Binary Exponentiation)</div>
-                <div>Chapter 55: Fast Fourier Transform (FFT)</div>
-                <div>Chapter 56: Kadane's Algorithm (Maximum Subarray)</div>
-                <div>Chapter 57: Miller-Rabin Primality Test</div>
-                <div>Chapter 58: Chinese Remainder Theorem</div>
-                <div>Chapter 59: Catalan Numbers Computation</div>
-            </div>
-        </div>
-        
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART VII: STRING ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 60: KMP (Knuth-Morris-Pratt) Algorithm</div>
-                <div>Chapter 61: Rabin-Karp Algorithm</div>
-                <div>Chapter 62: Boyer-Moore Algorithm</div>
-                <div>Chapter 63: Z Algorithm</div>
-                <div>Chapter 64: Manacher's Algorithm</div>
-                <div>Chapter 65: Aho-Corasick Algorithm</div>
-                <div>Chapter 66: Suffix Array Construction</div>
-                <div>Chapter 67: Longest Common Prefix (LCP) Array</div>
-            </div>
-        </div>
-        
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART VIII: GREEDY ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 68: Huffman Coding</div>
-                <div>Chapter 69: Activity Selection Problem</div>
-                <div>Chapter 70: Fractional Knapsack</div>
-                <div>Chapter 71: Job Sequencing with Deadlines</div>
-                <div>Chapter 72: Minimum Platforms Problem</div>
-                <div>Chapter 73: Egyptian Fraction</div>
-            </div>
-        </div>
-        
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART IX: BACKTRACKING ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 74: N-Queens Problem</div>
-                <div>Chapter 75: Sudoku Solver</div>
-                <div>Chapter 76: Hamiltonian Path/Cycle</div>
-                <div>Chapter 77: Graph Coloring Problem</div>
-                <div>Chapter 78: Rat in a Maze</div>
-            </div>
-        </div>
-        
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART X: DIVIDE AND CONQUER ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 79: Merge Sort (revisited with analysis)</div>
-                <div>Chapter 80: Quick Sort (revisited with analysis)</div>
-                <div>Chapter 81: Closest Pair of Points</div>
-                <div>Chapter 82: Strassen's Matrix Multiplication</div>
-            </div>
-        </div>
-        
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART XI: BIT MANIPULATION ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 83: Count Set Bits (Brian Kernighan's Algorithm)</div>
-                <div>Chapter 84: Power of Two Check</div>
-                <div>Chapter 85: Find Single Number (XOR technique)</div>
-                <div>Chapter 86: Subset Generation using Bits</div>
-                <div>Chapter 87: Bit Masking for DP</div>
-            </div>
-        </div>
-        
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART XII: COMPUTATIONAL GEOMETRY ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 88: Convex Hull (Graham Scan)</div>
-                <div>Chapter 89: Line Segment Intersection</div>
-                <div>Chapter 90: Point in Polygon Test</div>
-                <div>Chapter 91: Closest Pair of Points</div>
-            </div>
-        </div>
-        
-        <div style="margin: 40px 0;">
-            <h2 style="font-size: 18px; margin-bottom: 20px; color: #1a202c;">PART XIII: ADVANCED DATA STRUCTURE ALGORITHMS</h2>
-            <div style="margin-left: 20px; line-height: 1.8;">
-                <div>Chapter 92: Union-Find (Disjoint Set Union)</div>
-                <div>Chapter 93: LRU Cache Implementation</div>
-                <div>Chapter 94: Skip List</div>
-                <div>Chapter 95: Bloom Filter</div>
-                <div>Chapter 96: Reservoir Sampling</div>
-                <div>Chapter 97: Morris Traversal (Inorder without recursion/stack)</div>
-            </div>
-        </div>
-        
-        <div style="margin: 60px 0 40px 0; padding-top: 20px; border-top: 2px solid #e2e8f0;">
-            <h2 style="font-size: 16px; margin-bottom: 15px; color: #4a5568;">SUMMARY</h2>
-            <div style="margin-left: 20px; line-height: 1.6; color: #2d3748;">
-                <div><strong>Total Algorithms:</strong> 70</div>
-                <div><strong>Total Chapters:</strong> 97</div>
-                <div><strong>Categories:</strong> 13 Parts</div>
-                <div><strong>Focus Areas:</strong> Interview Preparation, Competitive Programming, Software Engineering</div>
-            </div>
-        </div>
-        
-        <div class="definition-box" style="margin-top: 40px;">
-            <strong>Navigation Tips:</strong><br>
-            • Each algorithm includes complexity analysis and real-world applications<br>
-            • Code examples are provided in C++ with detailed explanations<br>
-            • Cross-references highlight relationships between algorithms<br>
-            • Practice problems and variations are suggested for each topic
-        </div>
-    </div>
 </body>
 </html>
